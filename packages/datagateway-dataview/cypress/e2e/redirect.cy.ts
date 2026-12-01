@@ -51,7 +51,7 @@ describe('Redirect', () => {
 
       cy.url().should(
         'include',
-        '/browse/proposal/INVESTIGATION%201/investigation/1/dataset/1/datafile'
+        '/browse/proposal/INVESTIGATION%202/investigation/2/dataset/2/datafile?filters=%7B%22name%22%3A%7B%22value%22%3A%22Datafile+1%22%2C%22type%22%3A%22exact%22%7D%7D'
       );
     });
 
@@ -93,7 +93,7 @@ describe('Redirect', () => {
 
       cy.url().should(
         'include',
-        '/browse/instrument/2/facilityCycle/8/investigation/8/dataset/8/datafile'
+        '/browse/instrument/8/facilityCycle/1/investigation/9/dataset/9/datafile?filters=%7B%22name%22%3A%7B%22value%22%3A%22Datafile+8%22%2C%22type%22%3A%22exact%22%7D%7D'
       );
     });
   });
@@ -114,7 +114,10 @@ describe('Redirect', () => {
     it('should redirect to correct page given a redirect URL (LILS datafile redirect)', () => {
       cy.visit('/redirect/LILS/datafile/id/1');
 
-      cy.url().should('include', '/browse/investigation/1/dataset/1/datafile');
+      cy.url().should(
+        'include',
+        '/browse/investigation/2/dataset/2/datafile?filters=%7B%22name%22%3A%7B%22value%22%3A%22Datafile+1%22%2C%22type%22%3A%22exact%22%7D%7D'
+      );
     });
   });
 });
