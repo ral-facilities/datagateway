@@ -1,9 +1,5 @@
-import CloseIcon from '@mui/icons-material/Close';
 import {
   Dialog,
-  DialogContent,
-  DialogTitle,
-  IconButton,
   Link,
   Paper,
   styled,
@@ -15,6 +11,7 @@ import {
   Theme,
   Typography,
 } from '@mui/material';
+import { DialogContent, DialogTitle } from 'datagateway-common';
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
@@ -76,7 +73,6 @@ const AdvancedHelpDialog = (): React.ReactElement => {
       </Trans>
       <Dialog
         onClose={handleClose}
-        aria-labelledby="advanced-search-dialog-title"
         open={open}
         sx={{ padding: 2 }}
         PaperProps={{
@@ -87,21 +83,11 @@ const AdvancedHelpDialog = (): React.ReactElement => {
           },
         }}
       >
-        <DialogTitle id="advanced-search-dialog-title">
+        <DialogTitle
+          onClose={handleClose}
+          closeAriaLabel={t('advanced_search_help.close_button_arialabel')}
+        >
           {t('advanced_search_help.title')}
-          <IconButton
-            aria-label={t('advanced_search_help.close_button_arialabel')}
-            sx={{
-              position: 'absolute',
-              right: 8,
-              top: 8,
-              color: 'grey[500]',
-            }}
-            onClick={handleClose}
-            size="large"
-          >
-            <CloseIcon />
-          </IconButton>
         </DialogTitle>
         <DialogContent dividers>
           <Typography gutterBottom>

@@ -66,7 +66,6 @@ const RORDialog: React.FC<{
     >
       <DialogTitle
         onClose={handleClose}
-        id="ror-dialog-title"
         closeAriaLabel={t('DOIGenerationForm.ror_dialog_close_aria_label')}
       >
         {t('DOIGenerationForm.ror_dialog_title')}

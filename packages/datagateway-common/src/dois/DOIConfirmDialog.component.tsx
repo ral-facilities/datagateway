@@ -53,8 +53,14 @@ const DOIConfirmDialog: React.FC<DOIConfirmDialogProps> = (
     >
       <div>
         <DialogTitle
-          onClose={isMintError ? () => setClose() : undefined}
-          closeAriaLabel={t('DOIConfirmDialog.close_aria_label')}
+          {...(isMintError
+            ? {
+                onClose: () => setClose(),
+                closeAriaLabel: t(
+                  'DOIConfirmDialog.close_aria_label'
+                ) satisfies string,
+              }
+            : { onClose: undefined })}
         >
           {t('DOIConfirmDialog.dialog_title')}
         </DialogTitle>

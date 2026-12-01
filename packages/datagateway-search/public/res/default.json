@@ -376,7 +376,6 @@
   },
   "downloadConfirmDialog": {
     "close_arialabel": "Close download confirmation dialog",
-    "dialog_arialabel": "Download confirmation dialog",
     "email_label": "Email Address (optional)",
     "email_help": "Send me download status messages via email.",
     "email_error": "Please ensure the email you have entered is valid.",

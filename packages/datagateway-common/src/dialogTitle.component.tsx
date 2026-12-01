@@ -1,24 +1,35 @@
 import CloseIcon from '@mui/icons-material/Close';
 import {
-  DialogTitle as MuiDialogTitle,
   IconButton,
+  DialogTitle as MuiDialogTitle,
   Typography,
 } from '@mui/material';
 import React from 'react';
 
-interface DialogTitleProps {
-  id?: string;
-  onClose?: () => void;
+interface BaseProps {
   children?: React.ReactNode;
-  closeAriaLabel: string;
 }
+
+type CloseButtonProps =
+  | {
+      onClose: () => void;
+      closeAriaLabel: string;
+    }
+  | {
+      onClose?: never;
+      closeAriaLabel?: never;
+    };
+
+type DialogTitleProps = BaseProps & CloseButtonProps;
 
 const DialogTitle = (props: DialogTitleProps): React.ReactElement => {
   const { children, onClose, closeAriaLabel, ...other } = props;
 
   return (
-    <MuiDialogTitle sx={{ margin: 0, padding: 2 }} {...other}>
-      <Typography sx={{ fontSize: '1.25rem' }}>{children}</Typography>
+    <>
+      <MuiDialogTitle {...other} sx={{ margin: 0, padding: 2 }}>
+        <Typography sx={{ fontSize: '1.25rem' }}>{children}</Typography>
+      </MuiDialogTitle>
       {onClose && (
         <IconButton
           aria-label={closeAriaLabel}
@@ -29,7 +40,7 @@ const DialogTitle = (props: DialogTitleProps): React.ReactElement => {
           <CloseIcon />
         </IconButton>
       )}
-    </MuiDialogTitle>
+    </>
   );
 };
 

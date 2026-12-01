@@ -1,29 +1,33 @@
-import { Button, Grid, Link, Paper, Typography } from '@mui/material';
+import { Button, Dialog, Grid, Link, Typography } from '@mui/material';
+import { DialogContent, DialogTitle } from 'datagateway-common';
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { Link as RouterLink } from 'react-router-dom';
 
 type AcceptDataPolicyProps = {
-  acceptDataPolicy: () => void;
+  open: boolean;
+  closeDialogue: () => void;
 };
 
 const AcceptDataPolicy: React.FC<AcceptDataPolicyProps> = (props) => {
   const [t] = useTranslation();
+
+  const { closeDialogue, open } = props;
+
   return (
-    <Grid
-      container
-      alignItems="center"
-      justifyContent="center"
-      sx={{
-        width: '100%',
-        // should take up page but leave room for: SG appbar, SG footer,
-        // tabs, table padding.
-        height: 'calc(100vh - 64px - 36px - 48px - 48px)',
-      }}
+    <Dialog
+      onClose={closeDialogue}
+      open={open}
+      fullWidth={true}
+      maxWidth={'sm'}
     >
-      <Paper
-        variant="outlined"
-        sx={{ padding: 1, textAlign: 'center', maxWidth: '50%' }}
+      <DialogTitle
+        onClose={closeDialogue}
+        closeAriaLabel={t('acceptDataPolicy.close_aria_label')}
       >
+        {t('acceptDataPolicy.dialog_title')}
+      </DialogTitle>
+      <DialogContent>
         <Grid container flexDirection="column">
           <Grid item>
             <Typography variant="body2" align="left">
@@ -36,13 +40,20 @@ const AcceptDataPolicy: React.FC<AcceptDataPolicyProps> = (props) => {
             </Typography>
           </Grid>
           <Grid item alignSelf="end">
-            <Button variant="contained" onClick={props.acceptDataPolicy}>
+            <Button
+              variant="contained"
+              component={RouterLink}
+              to={{
+                pathname: '/download/mint',
+                state: { fromCart: true },
+              }}
+            >
               {t('acceptDataPolicy.accept')}
             </Button>
           </Grid>
         </Grid>
-      </Paper>
-    </Grid>
+      </DialogContent>
+    </Dialog>
   );
 };
 

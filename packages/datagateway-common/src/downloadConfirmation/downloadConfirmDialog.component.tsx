@@ -296,7 +296,6 @@ const DownloadConfirmDialog: React.FC<DownloadConfirmDialogProps> = (
       open={props.open}
       fullWidth={true}
       maxWidth={'sm'}
-      aria-label={t('downloadConfirmDialog.dialog_arialabel')}
     >
       {shouldShowSubmitCartResult ? (
         <DownloadRequestResult

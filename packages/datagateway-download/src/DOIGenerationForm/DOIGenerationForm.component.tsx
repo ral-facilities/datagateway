@@ -35,10 +35,8 @@ import {
   useMintDraftCart,
   usePublishDraft,
 } from '../downloadApiHooks';
-import AcceptDataPolicy from './acceptDataPolicy.component';
 
 const DOIGenerationForm: React.FC = () => {
-  const [acceptedDataPolicy, setAcceptedDataPolicy] = React.useState(false);
   const [selectedUsers, setSelectedUsers] = React.useState<ContributorUser[]>(
     []
   );
@@ -211,166 +209,157 @@ const DOIGenerationForm: React.FC = () => {
 
   return (
     <Box m={1}>
-      {acceptedDataPolicy ? (
-        <>
-          {showMetadataConfirmation ? (
-            <DOIMetadataConfirmation
-              draftMetadata={mintDraftData?.concept.attributes}
-              onBackClick={handleBackClick}
-              onConfirmClick={handleConfirmClick}
-              deleteLoading={deleteDraftStatus === 'loading'}
-              publishLoading={publishingStatus === 'loading'}
-              doiHandleUrl={doiHandleUrl}
-            />
-          ) : (
-            <Box>
-              {/* need to specify colour is textPrimary since this Typography is not in a Paper */}
-              <Typography variant="h5" component="h2" color="textPrimary">
-                {t('DOIGenerationForm.page_header')}
-              </Typography>
-              <Paper sx={{ padding: 1 }}>
-                {/* use row-reverse, justifyContent start and the "wrong" order of components to make overflow layout nice
+      <>
+        {showMetadataConfirmation ? (
+          <DOIMetadataConfirmation
+            draftMetadata={mintDraftData?.concept.attributes}
+            onBackClick={handleBackClick}
+            onConfirmClick={handleConfirmClick}
+            deleteLoading={deleteDraftStatus === 'loading'}
+            publishLoading={publishingStatus === 'loading'}
+            doiHandleUrl={doiHandleUrl}
+          />
+        ) : (
+          <Box>
+            {/* need to specify colour is textPrimary since this Typography is not in a Paper */}
+            <Typography variant="h5" component="h2" color="textPrimary">
+              {t('DOIGenerationForm.page_header')}
+            </Typography>
+            <Paper sx={{ padding: 1 }}>
+              {/* use row-reverse, justifyContent start and the "wrong" order of components to make overflow layout nice
                 i.e. data summary presented at top before DOI form, but in non-overflow
                 mode it's DOI form on left and data summary on right */}
-                <Grid
-                  container
-                  direction="row-reverse"
-                  justifyContent="start"
-                  spacing={2}
-                >
-                  <Grid container item direction="column" xs="auto" lg={5}>
-                    <Grid item>
-                      <Typography variant="h6" component="h3">
-                        {t('DOIGenerationForm.data_header')}
-                      </Typography>
-                    </Grid>
-                    <Grid item>
-                      <Box
-                        sx={{
-                          borderBottom: 1,
-                          borderColor: 'divider',
-                        }}
+              <Grid
+                container
+                direction="row-reverse"
+                justifyContent="start"
+                spacing={2}
+              >
+                <Grid container item direction="column" xs="auto" lg={5}>
+                  <Grid item>
+                    <Typography variant="h6" component="h3">
+                      {t('DOIGenerationForm.data_header')}
+                    </Typography>
+                  </Grid>
+                  <Grid item>
+                    <Box
+                      sx={{
+                        borderBottom: 1,
+                        borderColor: 'divider',
+                      }}
+                    >
+                      <Tabs
+                        value={currentTab}
+                        onChange={handleTabChange}
+                        aria-label={t('DOIGenerationForm.cart_tabs_aria_label')}
+                        indicatorColor="secondary"
+                        textColor="secondary"
                       >
-                        <Tabs
-                          value={currentTab}
-                          onChange={handleTabChange}
-                          aria-label={t(
-                            'DOIGenerationForm.cart_tabs_aria_label'
-                          )}
-                          indicatorColor="secondary"
-                          textColor="secondary"
-                        >
-                          {cart?.some(
-                            (cartItem) =>
-                              cartItem.entityType === 'investigation'
-                          ) && (
-                            <Tab
-                              label={t(
-                                'DOIGenerationForm.cart_tab_investigations'
-                              )}
-                              value="investigation"
-                            />
-                          )}
-                          {cart?.some(
-                            (cartItem) => cartItem.entityType === 'dataset'
-                          ) && (
-                            <Tab
-                              label={t('DOIGenerationForm.cart_tab_datasets')}
-                              value="dataset"
-                            />
-                          )}
-                          {cart?.some(
-                            (cartItem) => cartItem.entityType === 'datafile'
-                          ) && (
-                            <Tab
-                              label={t('DOIGenerationForm.cart_tab_datafiles')}
-                              value="datafile"
-                            />
-                          )}
-                        </Tabs>
-                      </Box>
-                      {/* TODO: do we need to display more info in this table?
+                        {cart?.some(
+                          (cartItem) => cartItem.entityType === 'investigation'
+                        ) && (
+                          <Tab
+                            label={t(
+                              'DOIGenerationForm.cart_tab_investigations'
+                            )}
+                            value="investigation"
+                          />
+                        )}
+                        {cart?.some(
+                          (cartItem) => cartItem.entityType === 'dataset'
+                        ) && (
+                          <Tab
+                            label={t('DOIGenerationForm.cart_tab_datasets')}
+                            value="dataset"
+                          />
+                        )}
+                        {cart?.some(
+                          (cartItem) => cartItem.entityType === 'datafile'
+                        ) && (
+                          <Tab
+                            label={t('DOIGenerationForm.cart_tab_datafiles')}
+                            value="datafile"
+                          />
+                        )}
+                      </Tabs>
+                    </Box>
+                    {/* TODO: do we need to display more info in this table?
                   we could rejig the fetch for users to return more info we want
                   as we're already querying every item in the cart there */}
-                      <Table
-                        sx={{
-                          backgroundColor: 'background.default',
-                        }}
-                        size="small"
-                        aria-label={`cart ${currentTab} table`}
-                      >
-                        <TableHead>
-                          <TableRow>
-                            <TableCell>
-                              {t('DOIGenerationForm.cart_table_name')}
-                            </TableCell>
-                          </TableRow>
-                        </TableHead>
-                        <TableBody>
-                          {cart
-                            ?.filter(
-                              (cartItem) => cartItem.entityType === currentTab
-                            )
-                            .map((cartItem) => (
-                              <TableRow key={cartItem.id}>
-                                <TableCell>{cartItem.name}</TableCell>
-                              </TableRow>
-                            ))}
-                        </TableBody>
-                      </Table>
-                    </Grid>
+                    <Table
+                      sx={{
+                        backgroundColor: 'background.default',
+                      }}
+                      size="small"
+                      aria-label={`cart ${currentTab} table`}
+                    >
+                      <TableHead>
+                        <TableRow>
+                          <TableCell>
+                            {t('DOIGenerationForm.cart_table_name')}
+                          </TableCell>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        {cart
+                          ?.filter(
+                            (cartItem) => cartItem.entityType === currentTab
+                          )
+                          .map((cartItem) => (
+                            <TableRow key={cartItem.id}>
+                              <TableCell>{cartItem.name}</TableCell>
+                            </TableRow>
+                          ))}
+                      </TableBody>
+                    </Table>
                   </Grid>
-                  <DOIMetadataForm
-                    xs
-                    lg={7}
-                    dataCiteUrl={dataCiteUrl}
-                    doiMinterUrl={doiMinterUrl}
-                    bioportalUrl={bioportalUrl}
-                    doiHandleUrl={doiHandleUrl}
-                    rorApiUrl={rorApiUrl}
-                    title={title}
-                    setTitle={setTitle}
-                    description={description}
-                    setDescription={setDescription}
-                    selectedUsers={selectedUsers}
-                    setSelectedUsers={setSelectedUsers}
-                    relatedIdentifiers={relatedIdentifiers}
-                    setRelatedIdentifiers={setRelatedIdentifiers}
-                    techniques={techniques}
-                    setTechniques={setTechniques}
-                    samples={samples}
-                    setSamples={setSamples}
-                    subjects={subjects}
-                    setSubjects={setSubjects}
-                    fundingReferences={fundingReferences}
-                    setFundingReferences={setFundingReferences}
-                    fundersList={fundersList}
-                    disableMintButton={
-                      typeof cart === 'undefined' || cart.length === 0
-                    }
-                    mintLoading={mintingDraftStatus === 'loading'}
-                    onMintClick={handleMintClick}
-                    localContactRole={localContactRole}
-                    disableContributors={uiFeatures.disableContributors}
-                  />
                 </Grid>
-              </Paper>
-            </Box>
-          )}
-          {/* Show the download confirmation dialog. */}
-          <DOIConfirmDialog
-            open={showMintConfirmation}
-            mintingStatus={publishingStatus}
-            data={publishData}
-            error={publishError}
-            setClose={() => setShowMintConfirmation(false)}
-          />
-        </>
-      ) : (
-        <AcceptDataPolicy
-          acceptDataPolicy={() => setAcceptedDataPolicy(true)}
+                <DOIMetadataForm
+                  xs
+                  lg={7}
+                  dataCiteUrl={dataCiteUrl}
+                  doiMinterUrl={doiMinterUrl}
+                  bioportalUrl={bioportalUrl}
+                  doiHandleUrl={doiHandleUrl}
+                  rorApiUrl={rorApiUrl}
+                  title={title}
+                  setTitle={setTitle}
+                  description={description}
+                  setDescription={setDescription}
+                  selectedUsers={selectedUsers}
+                  setSelectedUsers={setSelectedUsers}
+                  relatedIdentifiers={relatedIdentifiers}
+                  setRelatedIdentifiers={setRelatedIdentifiers}
+                  techniques={techniques}
+                  setTechniques={setTechniques}
+                  samples={samples}
+                  setSamples={setSamples}
+                  subjects={subjects}
+                  setSubjects={setSubjects}
+                  fundingReferences={fundingReferences}
+                  setFundingReferences={setFundingReferences}
+                  fundersList={fundersList}
+                  disableMintButton={
+                    typeof cart === 'undefined' || cart.length === 0
+                  }
+                  mintLoading={mintingDraftStatus === 'loading'}
+                  onMintClick={handleMintClick}
+                  localContactRole={localContactRole}
+                  disableContributors={uiFeatures.disableContributors}
+                />
+              </Grid>
+            </Paper>
+          </Box>
+        )}
+        {/* Show the download confirmation dialog. */}
+        <DOIConfirmDialog
+          open={showMintConfirmation}
+          mintingStatus={publishingStatus}
+          data={publishData}
+          error={publishError}
+          setClose={() => setShowMintConfirmation(false)}
         />
-      )}
+      </>
     </Box>
   );
 };

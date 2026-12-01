@@ -59,7 +59,7 @@ describe('Advanced help dialog', () => {
   it('is hidden initially', () => {
     renderComponent({ initialState: state });
     expect(
-      screen.queryByRole('dialog', { name: 'Advanced Search Tips' })
+      screen.queryByRole('dialog', { name: 'advanced_search_help.title' })
     ).toBeNull();
   });
 

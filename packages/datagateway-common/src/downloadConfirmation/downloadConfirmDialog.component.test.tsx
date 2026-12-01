@@ -141,7 +141,9 @@ describe('DownloadConfirmDialog', () => {
     );
 
     expect(
-      await screen.findByLabelText('downloadConfirmDialog.dialog_arialabel')
+      await screen.findByRole('dialog', {
+        name: 'downloadConfirmDialog.dialog_title',
+      })
     ).toMatchSnapshot();
   });
 
@@ -156,7 +158,9 @@ describe('DownloadConfirmDialog', () => {
     );
 
     expect(
-      await screen.findByLabelText('downloadConfirmDialog.dialog_arialabel')
+      await screen.findByRole('dialog', {
+        name: 'downloadConfirmDialog.dialog_title',
+      })
     ).toMatchSnapshot();
   });
 

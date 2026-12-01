@@ -225,7 +225,9 @@ describe('Download cart table component', () => {
     await user.click(downloadButton);
 
     expect(
-      await screen.findByLabelText('downloadConfirmDialog.dialog_arialabel')
+      await screen.findByRole('dialog', {
+        name: 'downloadConfirmDialog.dialog_title',
+      })
     ).toBeTruthy();
   });
 
@@ -306,7 +308,9 @@ describe('Download cart table component', () => {
     fireEvent.click(downloadButton);
     // should not show confirm dialog
     expect(
-      screen.queryByText('downloadConfirmDialog.dialog_arialabel')
+      screen.queryByRole('dialog', {
+        name: 'downloadConfirmDialog.dialog_title',
+      })
     ).toBeNull();
   });
 

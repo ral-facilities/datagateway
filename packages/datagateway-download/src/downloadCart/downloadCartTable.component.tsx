@@ -41,6 +41,7 @@ import {
   useRemoveEntityFromCart,
 } from '../downloadApiHooks';
 
+import AcceptDataPolicy from '../DOIGenerationForm/acceptDataPolicy.component';
 import { downloadPreparedCart } from '../downloadApi';
 import DownloadCartItemLink from './downloadCartItemLink.component';
 import {
@@ -385,6 +386,9 @@ const DownloadCartTable: React.FC<DownloadCartTableProps> = (
 
   const isLoading = isFetchingCart;
 
+  const [acceptDataPolicyDialogueOpen, setAcceptDataPolicyDialogueOpen] =
+    React.useState(false);
+
   return (
     <>
       {!isFetchingCart && cartItems?.length === 0 ? (
@@ -662,11 +666,7 @@ const DownloadCartTable: React.FC<DownloadCartTableProps> = (
                           variant="contained"
                           color="primary"
                           disabled={cartMintabilityLoading || !mintable}
-                          component={RouterLink}
-                          to={{
-                            pathname: '/download/mint',
-                            state: { fromCart: true },
-                          }}
+                          onClick={() => setAcceptDataPolicyDialogueOpen(true)}
                         >
                           {t('downloadCart.generate_DOI')}
                         </Button>
@@ -717,6 +717,11 @@ const DownloadCartTable: React.FC<DownloadCartTableProps> = (
         defaultFileNameFormat={t(
           'downloadConfirmDialog.download_name_cart_default_format'
         )}
+      />
+      {/* Show the accept data policy dialog. */}
+      <AcceptDataPolicy
+        open={acceptDataPolicyDialogueOpen}
+        closeDialogue={() => setAcceptDataPolicyDialogueOpen(false)}
       />
     </>
   );

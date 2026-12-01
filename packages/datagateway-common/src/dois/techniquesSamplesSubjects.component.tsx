@@ -152,7 +152,6 @@ const TechniqueDialog: React.FC<{
     >
       <DialogTitle
         onClose={handleClose}
-        id="technique-dialog-title"
         closeAriaLabel={t(
           'DOIGenerationForm.technique_dialog_close_aria_label'
         )}
