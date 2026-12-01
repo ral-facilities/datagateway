@@ -309,15 +309,6 @@ const FundingReferences: React.FC<FundingReferencesProps> = (props) => {
                 defaultValue: undefined,
               })}
               describeChild
-              open={
-                !(
-                  disabled ||
-                  fundingReferences.some(
-                    (fr) =>
-                      fr.funderIdentifier === NO_FUNDER_OPTION_FUNDINGIDENTIFIER
-                  )
-                )
-              }
             >
               <Button
                 variant="contained"

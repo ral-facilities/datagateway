@@ -198,7 +198,6 @@ const CreatorsAndContributors: React.FC<CreatorsAndContributorsProps> = (
                   defaultValue: undefined,
                 })}
                 describeChild
-                open={!(selectedUsers.length === 0 || disabled)}
               >
                 <Button
                   variant="contained"
@@ -216,7 +215,6 @@ const CreatorsAndContributors: React.FC<CreatorsAndContributorsProps> = (
                     defaultValue: undefined,
                   })}
                   describeChild
-                  open={!(selectedUsers.length === 0 || disabled)}
                 >
                   <Button
                     variant="contained"

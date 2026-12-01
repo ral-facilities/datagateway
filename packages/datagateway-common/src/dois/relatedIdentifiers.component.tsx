@@ -151,7 +151,6 @@ const RelatedIdentifiers: React.FC<RelatedIdentifiersProps> = (props) => {
                     defaultValue: undefined,
                   })}
                   describeChild
-                  open={!disabled}
                 >
                   <Button
                     variant="contained"
@@ -195,7 +194,6 @@ const RelatedIdentifiers: React.FC<RelatedIdentifiersProps> = (props) => {
                     defaultValue: undefined,
                   })}
                   describeChild
-                  open={!disabled}
                 >
                   <Button
                     variant="contained"

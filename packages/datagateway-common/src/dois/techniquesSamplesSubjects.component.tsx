@@ -359,7 +359,6 @@ const TechniquesSamplesSubjects: React.FC<{
                   defaultValue: undefined,
                 })}
                 describeChild
-                open={!disabled}
               >
                 <Button
                   variant="contained"
@@ -489,7 +488,6 @@ const TechniquesSamplesSubjects: React.FC<{
                   defaultValue: undefined,
                 })}
                 describeChild
-                open={!disabled}
               >
                 <Button
                   variant="contained"
@@ -558,7 +556,6 @@ const TechniquesSamplesSubjects: React.FC<{
                   defaultValue: undefined,
                 })}
                 describeChild
-                open={!disabled}
               >
                 <Button
                   variant="contained"
