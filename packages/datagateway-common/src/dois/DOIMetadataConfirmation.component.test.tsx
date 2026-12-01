@@ -225,19 +225,6 @@ describe('DOI metadata confirmation component', () => {
   });
 
   it('should display the provided draft metadata', () => {
-    vi.spyOn(console, 'error').mockImplementation((...vars) => {
-      if (
-        vars.some((x) =>
-          x.includes(
-            'loadingPosition="start" should be used in combination with startIcon'
-          )
-        )
-      ) {
-        // do nothing, expected error, should not occur un MUIv6
-      } else {
-        console.error(...vars);
-      }
-    });
     const { asFragment } = renderComponent();
 
     expect(asFragment()).toMatchSnapshot();

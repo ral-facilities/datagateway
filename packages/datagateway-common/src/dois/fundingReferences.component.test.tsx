@@ -121,19 +121,6 @@ describe('Funding references form component', () => {
   });
 
   it('should disable all inputs when disabled prop is true', () => {
-    vi.spyOn(console, 'error').mockImplementation((...vars) => {
-      if (
-        vars.some((x) =>
-          x.includes(
-            'You are providing a disabled `button` child to the Tooltip component.'
-          )
-        )
-      ) {
-        // do nothing, expected error, should not occur un MUIv9.4
-      } else {
-        console.error(...vars);
-      }
-    });
     props.disabled = true;
     renderComponent();
 

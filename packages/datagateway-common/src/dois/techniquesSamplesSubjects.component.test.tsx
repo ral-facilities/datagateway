@@ -166,19 +166,6 @@ describe('Techniques, Samples & Subjects selector component', () => {
 
   it('renders everything as disabled when passed the disabled prop', () => {
     props.disabled = true;
-    vi.spyOn(console, 'error').mockImplementation((...vars) => {
-      if (
-        vars.some((x) =>
-          x.includes(
-            'You are providing a disabled `button` child to the Tooltip component.'
-          )
-        )
-      ) {
-        // do nothing, expected error, should not occur un MUIv9.4
-      } else {
-        console.error(...vars);
-      }
-    });
     renderComponent();
     expect(
       screen.getByRole('combobox', { name: 'DOIGenerationForm.subjects_label' })

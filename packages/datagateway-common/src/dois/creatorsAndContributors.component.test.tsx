@@ -348,19 +348,6 @@ describe('Creators and contributors component', () => {
         contributor_type: ContributorType.Sponsor,
       },
     ];
-    vi.spyOn(console, 'error').mockImplementation((...vars) => {
-      if (
-        vars.some((x) =>
-          x.includes(
-            'You are providing a disabled `button` child to the Tooltip component.'
-          )
-        )
-      ) {
-        // do nothing, expected error, should not occur un MUIv9.4
-      } else {
-        console.error(...vars);
-      }
-    });
     renderComponent();
 
     expect(
@@ -386,19 +373,6 @@ describe('Creators and contributors component', () => {
 
   it('should show loading spinner if no users provided (as there should always be at least the Minter once it has loaded)', () => {
     props.selectedUsers = [];
-    vi.spyOn(console, 'error').mockImplementation((...vars) => {
-      if (
-        vars.some((x) =>
-          x.includes(
-            'You are providing a disabled `button` child to the Tooltip component.'
-          )
-        )
-      ) {
-        // do nothing, expected error, should not occur un MUIv9.4
-      } else {
-        console.error(...vars);
-      }
-    });
     renderComponent();
 
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
