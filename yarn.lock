@@ -3554,7 +3554,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"datagateway-common@npm:^3.0.0, datagateway-common@workspace:packages/datagateway-common":
+"datagateway-common@npm:^4.0.0, datagateway-common@workspace:packages/datagateway-common":
   version: 0.0.0-use.local
   resolution: "datagateway-common@workspace:packages/datagateway-common"
   dependencies:
@@ -3659,7 +3659,7 @@ __metadata:
     browserslist-to-esbuild: "npm:2.1.1"
     cross-env: "npm:10.1.0"
     cypress: "npm:15.13.0"
-    datagateway-common: "npm:^3.0.0"
+    datagateway-common: "npm:^4.0.0"
     date-fns: "npm:2.30.0"
     eslint: "npm:9.39.3"
     eslint-config-prettier: "npm:10.1.8"
@@ -3732,7 +3732,7 @@ __metadata:
     browserslist-to-esbuild: "npm:2.1.1"
     cross-env: "npm:10.1.0"
     cypress: "npm:15.13.0"
-    datagateway-common: "npm:^3.0.0"
+    datagateway-common: "npm:^4.0.0"
     date-fns: "npm:2.30.0"
     date-fns-tz: "npm:2.0.0"
     eslint: "npm:9.39.3"
@@ -3809,7 +3809,7 @@ __metadata:
     browserslist-to-esbuild: "npm:2.1.1"
     cross-env: "npm:10.1.0"
     cypress: "npm:15.13.0"
-    datagateway-common: "npm:^3.0.0"
+    datagateway-common: "npm:^4.0.0"
     date-fns: "npm:2.30.0"
     eslint: "npm:9.39.3"
     eslint-config-prettier: "npm:10.1.8"
