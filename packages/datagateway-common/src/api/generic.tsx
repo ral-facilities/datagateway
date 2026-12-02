@@ -4,6 +4,7 @@ import {
   useQuery,
 } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
+import log from 'loglevel';
 import { useSelector } from 'react-redux';
 import {
   Datafile,
@@ -31,7 +32,8 @@ export function useEntity(
   options?: UseQueryOptions<
     Investigation | Dataset | Datafile,
     AxiosError | Error
-  >
+  >,
+  suppressErrors?: boolean
 ): UseQueryResult<Investigation, AxiosError>;
 export function useEntity(
   entityName: 'dataset',
@@ -44,7 +46,8 @@ export function useEntity(
   options?: UseQueryOptions<
     Investigation | Dataset | Datafile,
     AxiosError | Error
-  >
+  >,
+  suppressErrors?: boolean
 ): UseQueryResult<Dataset, AxiosError>;
 export function useEntity(
   entityName: 'datafile',
@@ -57,7 +60,8 @@ export function useEntity(
   options?: UseQueryOptions<
     Investigation | Dataset | Datafile,
     AxiosError | Error
-  >
+  >,
+  suppressErrors?: boolean
 ): UseQueryResult<Datafile, AxiosError>;
 export function useEntity(
   entityName: 'investigation' | 'dataset' | 'datafile',
@@ -70,7 +74,8 @@ export function useEntity(
   options?: UseQueryOptions<
     Investigation | Dataset | Datafile,
     AxiosError | Error
-  >
+  >,
+  suppressErrors?: boolean
 ): UseQueryResult<Investigation | Dataset | Datafile, AxiosError | Error>;
 export function useEntity(
   entityName: 'investigation' | 'dataset' | 'datafile',
@@ -83,7 +88,8 @@ export function useEntity(
   options?: UseQueryOptions<
     Investigation | Dataset | Datafile,
     AxiosError | Error
-  >
+  >,
+  suppressErrors?: boolean
 ): UseQueryResult<Investigation | Dataset | Datafile, AxiosError | Error> {
   const apiUrl = useSelector((state: StateType) => state.dgcommon.urls.apiUrl);
   const retryICATErrors = useRetryICATErrors();
@@ -92,7 +98,7 @@ export function useEntity(
     [entityName, entityField, fieldValue, includeFilter],
     async (_) => {
       switch (entityName) {
-        case 'investigation':
+        case 'investigation': {
           const investigations = await fetchInvestigations(
             apiUrl,
             { sort: {}, filters: {} },
@@ -109,7 +115,8 @@ export function useEntity(
             throw Error(
               `Unable to identify single ${entityName} with ${entityField} matching ${fieldValue}`
             );
-        case 'dataset':
+        }
+        case 'dataset': {
           const datasets = await fetchDatasets(
             apiUrl,
             { sort: {}, filters: {} },
@@ -127,7 +134,8 @@ export function useEntity(
             throw Error(
               `Unable to identify single ${entityName} with ${entityField} matching ${fieldValue}`
             );
-        case 'datafile':
+        }
+        case 'datafile': {
           const datafiles = await fetchDatafiles(
             apiUrl,
             { sort: {}, filters: {} },
@@ -144,6 +152,7 @@ export function useEntity(
             throw Error(
               `Unable to identify single ${entityName} with ${entityField} matching ${fieldValue}`
             );
+        }
         default:
           throw Error(
             'Entity type not one of investigation, dataset or datafile'
@@ -153,19 +162,21 @@ export function useEntity(
     {
       onError: (error) => {
         // only handle an ICAT error for axios errors aka not the "not found" errors we list above
-        if (axios.isAxiosError(error)) handleICATError(error);
+        if (axios.isAxiosError(error)) handleICATError(error, !suppressErrors);
         else {
-          document.dispatchEvent(
-            new CustomEvent(MicroFrontendId, {
-              detail: {
-                type: NotificationType,
-                payload: {
-                  severity: 'error',
-                  message: error.message,
+          log.error(error.message);
+          if (!suppressErrors)
+            document.dispatchEvent(
+              new CustomEvent(MicroFrontendId, {
+                detail: {
+                  type: NotificationType,
+                  payload: {
+                    severity: 'error',
+                    message: error.message,
+                  },
                 },
-              },
-            })
-          );
+              })
+            );
         }
       },
       retry: (failureCount, error) => {

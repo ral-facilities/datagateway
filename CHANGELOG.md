@@ -1,5 +1,130 @@
 # Changelog
 
+## [v4.0.0](https://github.com/ral-facilities/datagateway/tree/v4.0.0) (2026-12-02)
+
+## What's Changed
+
+### Features
+
+* Better handle users with multiple roles on an investigation in details panels by @louise-davies in https://github.com/ral-facilities/datagateway/pull/1935
+* Add/fix DOI features changed by API updates by @louise-davies in https://github.com/ral-facilities/datagateway/pull/1932
+* Improve handling of PIs & local contacts by @louise-davies in https://github.com/ral-facilities/datagateway/pull/1934
+* Add all doi view option to both tables and make it the default by @louise-davies in https://github.com/ral-facilities/datagateway/pull/1936
+* Fix ismintable error handling to account for API changes by @louise-davies in https://github.com/ral-facilities/datagateway/pull/1942
+* Improve UX of user generated DOIs by @louise-davies in https://github.com/ral-facilities/datagateway/pull/1948
+* Add instrument landing pages #1779 by @louise-davies in https://github.com/ral-facilities/datagateway/pull/1960
+* Clear query caches when the user logs out by @louise-davies in https://github.com/ral-facilities/datagateway/pull/1967
+* Pass the full JWT to the search endpoint for datagateway-search by @xkyue in https://github.com/ral-facilities/datagateway/pull/1968
+* Fixed Datetime parameter formatting by @xkyue in https://github.com/ral-facilities/datagateway/pull/1980
+* Add samples field to DOI generation #1995 by @louise-davies in https://github.com/ral-facilities/datagateway/pull/1997
+* Add Is PI button switch for My DOIs table by @xkyue in https://github.com/ral-facilities/datagateway/pull/1970
+* Allow list elements to be translatable and left align data policy text by @louise-davies in https://github.com/ral-facilities/datagateway/pull/1986
+* #1991 - redirect to login for anon users when redirects fail by @louise-davies in https://github.com/ral-facilities/datagateway/pull/1998
+* enhancement/DOI-page-help-text-#1992 by @xkyue in https://github.com/ral-facilities/datagateway/pull/2007
+* Enhancement/disable contributer functionality#1993 by @xkyue in https://github.com/ral-facilities/datagateway/pull/2001
+* display funder's name on landing page by @xkyue in https://github.com/ral-facilities/datagateway/pull/2016
+* Enhancement/remove tab from doi landing page #1996 by @xkyue in https://github.com/ral-facilities/datagateway/pull/2014
+* Bug/instrument name #1732 by @xkyue in https://github.com/ral-facilities/datagateway/pull/1969
+* Add funder selector #2013 by @louise-davies in https://github.com/ral-facilities/datagateway/pull/2019
+* Use separate entity endpoints for queue allowed (#2060) by @louise-davies in https://github.com/ral-facilities/datagateway/pull/2061
+* Add Type column to DLS dataset views by @louise-davies in https://github.com/ral-facilities/datagateway/pull/2035
+* Accept DOI links in useCheckDOI & allow DOIs from all RAs (#2034) by @louise-davies in https://github.com/ral-facilities/datagateway/pull/2067
+* Add DOI column/field to DLS Visit views (#2041) by @louise-davies in https://github.com/ral-facilities/datagateway/pull/2044
+* Improve UX of Techniques field (#2052) by @louise-davies in https://github.com/ral-facilities/datagateway/pull/2068
+* Add missing duplicate checks to fields in DOI generation form (#2043) by @louise-davies in https://github.com/ral-facilities/datagateway/pull/2056
+* Select All doi type filter clears existing PI filters by @xkyue in https://github.com/ral-facilities/datagateway/pull/2069
+* Clear doiType filters and enable the clear filter button when doiType are selected by @xkyue in https://github.com/ral-facilities/datagateway/pull/2073
+* Improve review DOI metadata UX #2054 by @louise-davies in https://github.com/ral-facilities/datagateway/pull/2074
+* Feature/redirect implement cart item #1950 by @xkyue in https://github.com/ral-facilities/datagateway/pull/2045
+* Hide related identifiers panel by default by @louise-davies in https://github.com/ral-facilities/datagateway/pull/2072
+* Add tooltips to DOI related buttons but disable them by default (#2053) by @louise-davies in https://github.com/ral-facilities/datagateway/pull/2075
+
+### Dependencies
+
+* Upgrade to eslint v9 and prettier v3 by @louise-davies in https://github.com/ral-facilities/datagateway/pull/1878
+* Update actions/setup-node action to v6.3.0 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1881
+* Update dependency @dotenvx/dotenvx to v1.54.1 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1882
+* Bump flatted from 3.3.4 to 3.4.1 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1883
+* Pin version of icat-doi-minter-api in CI to v0.4.0 by @louise-davies in https://github.com/ral-facilities/datagateway/pull/1884
+* Update dependency eslint-plugin-cypress to v6.2.0 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1867
+* Update dependency @dotenvx/dotenvx to v1.55.1 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1885
+* Update dependency @types/node to v24.12.0 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1886
+* Update dependency @vitejs/plugin-react to v5.2.0 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1887
+* Update dependency lint-staged to v16.4.0 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1889
+* Update dependency cypress to v15.12.0 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1888
+* Update softprops/action-gh-release action to v2.6.1 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1891
+* Bump flatted from 3.4.1 to 3.4.2 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1894
+* Bump yaml from 1.10.2 to 1.10.3 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1897
+* Bump picomatch from 4.0.3 to 4.0.4 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1898
+* Update dependency axios to v1.14.0 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1904
+* Bump jsrsasign from 11.1.0 to 11.1.1 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1901
+* Bump brace-expansion from 1.1.12 to 1.1.13 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1899
+* Update dependency @dotenvx/dotenvx to v1.59.1 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1903
+* Update dependency cypress to v15.13.0 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1905
+* Bump lodash from 4.17.23 to 4.18.1 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1906
+* Update codecov/codecov-action action to v6 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1907
+* Update dependency axios to v1.15.0 [SECURITY] by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1914
+* Update dg-api from 9.0.3 to 10.0.0 by @joshdimanteto in https://github.com/ral-facilities/datagateway/pull/1920
+* Update node and httpd base images by @louise-davies in https://github.com/ral-facilities/datagateway/pull/1925
+* Attempt to re-enable patch updates for vulnerabilities by @louise-davies in https://github.com/ral-facilities/datagateway/pull/1926
+* Bump follow-redirects from 1.15.11 to 1.16.0 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1915
+* Update dependency axios to v1.15.2 [SECURITY] by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1928
+* Update dependency i18next-http-backend to v3.0.5 [SECURITY] by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1927
+* Bump postcss from 8.5.6 to 8.5.12 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1923
+* Bump systeminformation from 5.31.1 to 5.31.6 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1933
+* Bump path-to-regexp from 1.8.0 to 1.9.0 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1938
+* Bump ws from 8.18.1 to 8.20.1 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1939
+* Bump brace-expansion from 2.0.1 to 5.0.6 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1937
+* Bump yaml from 2.8.2 to 2.9.0 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1940
+* Bump @tootallnate/once from 2.0.0 to 2.0.1 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1941
+* Bump tmp from 0.2.5 to 0.2.7 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1943
+* Update dependency axios to v1.16.0 [SECURITY] by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1945
+* Update yarn monorepo to v4 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1949
+* Update codecov/codecov-action action to v7 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1955
+* Bump joi from 18.0.2 to 18.2.1 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1958
+* Bump form-data from 4.0.5 to 4.0.6 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1961
+* Bump js-yaml from 4.1.1 to 4.2.0 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1963
+* Bump ws from 8.20.1 to 8.21.0 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1965
+* Bump @babel/core from 7.29.0 to 7.29.7 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1964
+* Update dg-api from 10.0.0 to 11.1.0 by @joshdimanteto in https://github.com/ral-facilities/datagateway/pull/1921
+* Update dependency axios to v1.18.0 [SECURITY] by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1974
+* Bump systeminformation from 5.31.6 to 5.31.16 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1971
+* Bump js-yaml from 4.2.0 to 4.3.0 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1978
+* Bump body-parser from 1.20.4 to 1.20.6 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1979
+* Bump path-to-regexp from 0.1.12 to 0.1.13 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1982
+* Bump brace-expansion from 1.1.13 to 1.1.16 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1975
+* Bump vitest from 3.2.3 to 3.2.6 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1981
+* Bump postcss from 8.5.12 to 8.5.22 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1983
+* Bump brace-expansion from 1.1.16 to 1.1.18 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1985
+* Bump postcss from 8.5.22 to 8.5.25 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1987
+* Update doi-api version in CI and update to use latest versions on icat-ansible master by @louise-davies in https://github.com/ral-facilities/datagateway/pull/2004
+* Update dependency browserslist to v4.28.7 [SECURITY] by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1999
+* Bump nanoid from 3.3.16 to 3.3.18 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1990
+* Bump @humanfs/node from 0.16.7 to 0.16.8 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/2002
+* Bump js-yaml from 4.3.0 to 4.3.1 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/1989
+* Bump joi from 18.2.1 to 18.2.8 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/2008
+* Update dg-api from 11.1.1 to 12.0.0 by @joshdimanteto in https://github.com/ral-facilities/datagateway/pull/2015
+* Bump js-yaml from 4.3.1 to 4.3.2 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/2010
+* Bump brace-expansion from 1.1.18 to 1.1.21 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/2018
+* Bump source-map-js from 1.2.1 to 1.2.2 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/2028
+* Bump joi from 18.2.8 to 18.2.9 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/2026
+* Update dependency axios to v1.20.0 [SECURITY] by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/2021
+* Bump i18next-http-backend from 3.0.5 to 4.0.2 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/2024
+* Bump proxy-addr from 2.0.7 to 2.0.8 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/2027
+* Bump follow-redirects from 1.16.0 to 1.16.1 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/2036
+* Update Node.js to v24.22.1 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/2037
+* Update httpd Docker tag to v2.4.69 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/2038
+* Update httpd Docker tag to v2.4.71 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/2059
+* Bump systeminformation from 5.31.16 to 5.33.23 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/2064
+* Bump joi from 18.2.9 to 18.3.2 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/2066
+* Bump follow-redirects from 1.16.1 to 1.16.3 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/2063
+
+## New Contributors
+
+* @xkyue made their first contribution in https://github.com/ral-facilities/datagateway/pull/1968
+
+**Full Changelog**: https://github.com/ral-facilities/datagateway/compare/v3.0.0...v4.0.0
+
 ## [v3.0.0](https://github.com/ral-facilities/datagateway/tree/v3.0.0) (2026-03-04)
 
 ## What's Changed

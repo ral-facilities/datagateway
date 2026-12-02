@@ -12,7 +12,7 @@ import { useSelector } from 'react-redux';
 import { useHistory, useLocation } from 'react-router-dom';
 import {
   AdditionalFilters,
-  DOIViewType,
+  DOIType,
   Entity,
   Filter,
   FiltersType,
@@ -28,8 +28,8 @@ import { StateType } from '../state/app.types';
 import { useRetryICATErrors } from './retryICATErrors';
 
 export * from './cart';
-export * from './datafiles';
 export * from './dataPublications';
+export * from './datafiles';
 export * from './datasets';
 export * from './dois';
 export * from './facilityCycles';
@@ -41,11 +41,13 @@ export * from './lucene';
 /**
  * Get the nested value from an Entity object given a dataKey
  * which drills specifies the property or array indexes.
+ * but also try using the dataKey as is if drilling down doesn't return something
  */
 export const nestedValue = (data: Entity, dataKey: string): string => {
-  const v = dataKey.split(/[.[\]]+/).reduce(function (prev, curr) {
-    return prev ? prev[curr] : null;
-  }, data);
+  const v =
+    dataKey.split(/[.[\]]+/).reduce(function (prev, curr) {
+      return prev ? prev[curr] : null;
+    }, data) ?? data[dataKey];
   if (v) {
     return v.toString();
   } else {
@@ -75,7 +77,7 @@ export const parseSearchToQuery = (queryParams: string): QueryParams => {
   const endDateString = query.get('endDate');
   const currentTab = query.get('currentTab');
   const restrict = query.get('restrict');
-  const doiType = query.get('doiType') as DOIViewType;
+  const doiType = query.get('doiType');
 
   // Parse filters in the query.
   const parsedFilters: FiltersType = {};
@@ -94,7 +96,7 @@ export const parseSearchToQuery = (queryParams: string): QueryParams => {
           parsedFilters[f] = v;
         }
       }
-    } catch (e) {
+    } catch (_e) {
       console.error('Filter query provided in an incorrect format.');
     }
   }
@@ -108,8 +110,23 @@ export const parseSearchToQuery = (queryParams: string): QueryParams => {
       for (const [s, v] of Object.entries(sq)) {
         parsedSort[s] = v;
       }
-    } catch (e) {
+    } catch (_e) {
       console.error('Sort query provided in an incorrect format.');
+    }
+  }
+
+  let parsedDOIType: QueryParams['doiType'] = null;
+  if (doiType) {
+    try {
+      const parsed = JSON.parse(doiType);
+
+      if (typeof parsed.view === 'string') {
+        parsedDOIType = { view: parsed.view };
+        if (typeof parsed.open === 'boolean') parsedDOIType.open = parsed.open;
+        if (typeof parsed.pi === 'boolean') parsedDOIType.pi = parsed.pi;
+      }
+    } catch (_e) {
+      console.error('doiType query param provided in an incorrect format.');
     }
   }
 
@@ -135,7 +152,7 @@ export const parseSearchToQuery = (queryParams: string): QueryParams => {
     endDate: endDate,
     currentTab: currentTab ? currentTab : 'investigation',
     restrict: restrict === 'true',
-    doiType,
+    doiType: parsedDOIType,
   };
 
   return params;
@@ -155,6 +172,8 @@ export const parseQueryToSearch = (query: QueryParams): URLSearchParams => {
     if (v !== null && q !== 'filters' && q !== 'sort') {
       if ((q === 'startDate' || q === 'endDate') && isValid(v)) {
         queryParams.append(q, format(v, 'yyyy-MM-dd'));
+      } else if (q === 'doiType' && v !== null) {
+        queryParams.append('doiType', JSON.stringify(v));
       } else if (
         //Take default value of these as true, so don't put in url if this is the case
         !(
@@ -296,9 +315,10 @@ export const getApiParams = (
                 })
               );
               break;
-            default:
+            default: {
               const exhaustiveCheck: never = filter.type;
               throw new Error(`Unhandled text filter type: ${exhaustiveCheck}`);
+            }
           }
         }
       } else {
@@ -501,13 +521,13 @@ export const usePushFilters = (): ((
 };
 
 export const useUpdateQueryParam = (
-  type: 'filters' | 'sort' | 'page' | 'results',
+  type: 'filters' | 'sort' | 'page' | 'results' | 'doiType',
   updateMethod: 'push' | 'replace'
-): ((param: FiltersType | SortType | number | null) => void) => {
+): ((param: FiltersType | SortType | number | null | DOIType) => void) => {
   const { push, replace } = useHistory();
   const functionToUse = updateMethod === 'push' ? push : replace;
   return React.useCallback(
-    (param: FiltersType | SortType | number | null) => {
+    (param: FiltersType | SortType | number | null | DOIType) => {
       // need to use window.location.search and not useLocation to ensure we have the most
       // up to date version of search when useUpdateQueryParam is called
       const query = parseSearchToQuery(window.location.search);
@@ -520,6 +540,8 @@ export const useUpdateQueryParam = (
         query.page = param as number | null;
       } else if (type === 'results') {
         query.results = param as number | null;
+      } else if (type === 'doiType') {
+        query.doiType = param as DOIType;
       }
 
       functionToUse({ search: `?${parseQueryToSearch(query).toString()}` });
@@ -821,7 +843,7 @@ export const useCustomFilter = (
       {
         filterType: 'where' | 'distinct' | 'include';
         filterValue: string;
-      }[]?
+      }[]?,
     ]
   >(
     [entityType, filterKey, additionalFilters],
@@ -913,7 +935,7 @@ export const useCustomFilterCount = (
       ),
       string,
       string,
-      AdditionalFilters?
+      AdditionalFilters?,
     ]
   >[] = React.useMemo(() => {
     const ids = filterIds ?? [];

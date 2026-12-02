@@ -17,6 +17,7 @@ import {
   DataPublication,
   DataPublicationUser,
   DownloadCartItem,
+  ROR,
   dGCommonInitialState,
 } from 'datagateway-common';
 import { History, createMemoryHistory } from 'history';
@@ -64,11 +65,27 @@ describe('DOI edit form component', () => {
 
   let initialData: DataPublication;
   let initialDataCiteData: DataCiteDOI;
+  let initialROR: ROR;
+  const fundersList = [
+    {
+      funderName: 'Funder 1',
+      awardNumber: ':unas',
+      funderIdentifier: 'ror.1',
+      funderIdentifierType: 'ROR',
+    },
+    {
+      funderName: 'Funder 2',
+      awardNumber: ':unas',
+      funderIdentifier: 'ror.2',
+      funderIdentifierType: 'ROR',
+    },
+  ];
 
   const users = [
     {
       id: 1,
-      contributorType: ContributorType.Minter,
+      contributorType: ContributorType.Creator,
+      orderKey: '0',
       fullName: 'John Smith',
       user: {
         id: 1,
@@ -175,7 +192,14 @@ describe('DOI edit form component', () => {
         },
         rightsList: [],
         geoLocations: [],
-        fundingReferences: [],
+        fundingReferences: [
+          {
+            funderName: 'Funder 1',
+            awardNumber: ':unas',
+            funderIdentifier: 'ror.1',
+            funderIdentifierType: 'ROR',
+          },
+        ],
         url: '',
         identifiers: [],
         creators: [],
@@ -183,6 +207,8 @@ describe('DOI edit form component', () => {
         subjects: [
           { subject: 'subject 1' },
           { subject: 'subject 2' },
+          { subject: 'sample:sample 1' },
+          { subject: 'sample:sample 2' },
           {
             subject: 'technique 1',
             schemeUri: 'http://purl.org/pan-science/PaNET/',
@@ -239,6 +265,10 @@ describe('DOI edit form component', () => {
       },
       relationships: undefined,
     };
+    initialROR = {
+      id: 'ror.5',
+      names: [{ types: ['ror_display'], value: 'Funder 5' }],
+    };
 
     cartItems = [
       {
@@ -269,6 +299,7 @@ describe('DOI edit form component', () => {
             ...dGCommonInitialState.urls,
             doiMinterUrl: 'https://example.com/doi-minter',
             dataCiteUrl: 'https://example.com/datacite',
+            rorApiUrl: 'https://api.ror.org/v2/organizations',
           },
         },
       })
@@ -302,6 +333,14 @@ describe('DOI edit form component', () => {
         } else if (/\/dois/.test(url)) {
           return Promise.resolve({
             data: { data: initialDataCiteData },
+          });
+        } else if (/\/organizations/.test(url)) {
+          return Promise.resolve({
+            data: initialROR,
+          });
+        } else if (/\/funders.json$/.test(url)) {
+          return Promise.resolve({
+            data: fundersList,
           });
         } else if (/.*\/user\/cart\/.*$/.test(url)) {
           return Promise.resolve({
@@ -438,10 +477,12 @@ describe('DOI edit form component', () => {
     renderComponent();
 
     // wait for data publication to load
-    await waitFor(() =>
-      expect(
-        screen.getByRole('textbox', { name: 'DOIGenerationForm.title' })
-      ).toHaveValue('Title')
+    await waitFor(
+      () =>
+        expect(
+          screen.getByRole('textbox', { name: 'DOIGenerationForm.title' })
+        ).toHaveValue('Title'),
+      { timeout: 5_000 }
     );
     await user.type(
       screen.getByRole('textbox', { name: 'DOIGenerationForm.title' }),
@@ -456,8 +497,13 @@ describe('DOI edit form component', () => {
       '2'
     );
 
+    // expand related identifiers panel to allow them to be edited
+    await user.click(
+      screen.getByRole('button', {
+        name: 'DOIGenerationForm.related_identifiers',
+      })
+    );
     // editing related DOIs
-
     expect(
       await screen.findByRole(
         'table',
@@ -519,7 +565,6 @@ describe('DOI edit form component', () => {
         name: 'DOIGenerationForm.delete_creator',
       })[1]
     );
-
     expect(
       within(
         screen.getByRole('table', {
@@ -539,6 +584,20 @@ describe('DOI edit form component', () => {
       await screen.findByRole('option', { name: ContributorType.ProjectLeader })
     );
 
+    // editing funding references
+    expect(
+      screen.getByRole('button', { name: 'Funder 1' })
+    ).toBeInTheDocument();
+    await user.type(
+      screen.getByRole('combobox', {
+        name: 'DOIGenerationForm.funding_reference_autocomplete',
+      }),
+      '2{enter}'
+    );
+    expect(
+      screen.getByRole('button', { name: 'Funder 2' })
+    ).toBeInTheDocument();
+
     // editing subjects
     expect(
       screen.getByRole('button', { name: 'subject 1' })
@@ -548,12 +607,33 @@ describe('DOI edit form component', () => {
     ).toBeInTheDocument();
 
     await user.type(
-      screen.getByRole('combobox', { name: 'DOIGenerationForm.subjects' }),
+      screen.getByRole('combobox', {
+        name: 'DOIGenerationForm.subjects_label',
+      }),
       '{backspace}'
     );
 
     expect(
       screen.queryByRole('button', { name: 'subject 2' })
+    ).not.toBeInTheDocument();
+
+    // editing samples
+    expect(
+      screen.getByRole('button', { name: 'sample 1' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'sample 2' })
+    ).toBeInTheDocument();
+
+    await user.type(
+      screen.getByRole('combobox', {
+        name: 'DOIGenerationForm.samples',
+      }),
+      '{backspace}'
+    );
+
+    expect(
+      screen.queryByRole('button', { name: 'sample 2' })
     ).not.toBeInTheDocument();
 
     // editing techniques
@@ -576,7 +656,9 @@ describe('DOI edit form component', () => {
     // submit edited data publication
 
     await user.click(
-      screen.getByRole('button', { name: 'DOIGenerationForm.generate_DOI' })
+      screen.getByRole('button', {
+        name: 'DOIGenerationForm.review_metadata_button',
+      })
     );
 
     expect(axios.post).toHaveBeenCalledWith(
@@ -606,8 +688,10 @@ describe('DOI edit form component', () => {
             relationType: ri.relationType,
             relatedItemType: ri.resourceTypeGeneral,
           })),
+          funding_references: [fundersList[0], fundersList[1]],
           subjects: [
             { subject: 'subject 1' },
+            { subject: 'sample:sample 1' },
             {
               subject: 'technique 1',
               schemeUri: 'http://purl.org/pan-science/PaNET/',
@@ -668,7 +752,9 @@ describe('DOI edit form component', () => {
     );
 
     await user.click(
-      screen.getByRole('button', { name: 'DOIGenerationForm.generate_DOI' })
+      screen.getByRole('button', {
+        name: 'DOIGenerationForm.review_metadata_button',
+      })
     );
 
     // expect confirmation page to appear, confirm submission
@@ -704,12 +790,28 @@ describe('DOI edit form component', () => {
         name: 'unmintable cart investigation',
         parentEntities: [],
       },
+      {
+        entityId: 6,
+        entityType: 'dataset',
+        id: 3,
+        name: 'unmintable cart dataset',
+        parentEntities: [],
+      },
+      {
+        entityId: 7,
+        entityType: 'datafile',
+        id: 3,
+        name: 'unmintable cart datafile',
+        parentEntities: [],
+      },
     ];
     mintabilityResponse = Promise.reject({
       response: {
         status: 403,
         data: {
-          detail: '[5]',
+          investigation_ids: { '5': 'Unable to mint' },
+          dataset_ids: { '6': 'Unable to mint' },
+          datafile_ids: { '7': 'Unable to mint' },
         },
       },
     });
@@ -751,7 +853,7 @@ describe('DOI edit form component', () => {
     // expect any items in the cart already in the data pub aren't shown in chosen
 
     expect(
-      await within(choices).queryByRole('listitem', {
+      within(choices).queryByRole('listitem', {
         name: investigation.name,
       })
     ).not.toBeInTheDocument();
@@ -763,6 +865,24 @@ describe('DOI edit form component', () => {
         await user.click(
           await within(choices).findByRole('checkbox', {
             name: 'unmintable cart investigation',
+          })
+        )
+    ).rejects.toThrow();
+
+    await expect(
+      async () =>
+        await user.click(
+          await within(choices).findByRole('checkbox', {
+            name: 'unmintable cart dataset',
+          })
+        )
+    ).rejects.toThrow();
+
+    await expect(
+      async () =>
+        await user.click(
+          await within(choices).findByRole('checkbox', {
+            name: 'unmintable cart datafile',
           })
         )
     ).rejects.toThrow();
@@ -819,7 +939,9 @@ describe('DOI edit form component', () => {
     // submit edited data publication
 
     await user.click(
-      screen.getByRole('button', { name: 'DOIGenerationForm.generate_DOI' })
+      screen.getByRole('button', {
+        name: 'DOIGenerationForm.review_metadata_button',
+      })
     );
 
     expect(axios.post).toHaveBeenCalledWith(
@@ -843,9 +965,12 @@ describe('DOI edit form component', () => {
               relationType: ri.relationType,
               relatedItemType: ri.resourceTypeGeneral,
             })),
+          funding_references: [fundersList[0]],
           subjects: [
             { subject: 'subject 1' },
             { subject: 'subject 2' },
+            { subject: 'sample:sample 1' },
+            { subject: 'sample:sample 2' },
             {
               subject: 'technique 1',
               schemeUri: 'http://purl.org/pan-science/PaNET/',
@@ -897,5 +1022,17 @@ describe('DOI edit form component', () => {
         dataPublicationId: '2',
       })
     );
-  }, 30_000);
+  }, 60_000);
+
+  it('should not show the add contributor button if the feature is disabled', async () => {
+    state.dgcommon.features = {
+      ...(state.dgcommon.features ?? {}),
+      disableContributors: true,
+    };
+    renderComponent();
+
+    expect(
+      screen.queryByText(`DOIGenerationForm.add_contributor`)
+    ).not.toBeInTheDocument();
+  });
 });

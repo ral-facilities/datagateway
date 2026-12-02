@@ -12,9 +12,10 @@ import {
 } from '@mui/material';
 import { useQuery, UseQueryResult } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
-import { Mark } from 'datagateway-common';
+import { Mark, StateType } from 'datagateway-common';
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 import { FormattedUser } from './landing/isis/isisDataPublicationLanding.component';
 
 const Subheading = styled(Typography)(({ theme }) => ({
@@ -23,6 +24,7 @@ const Subheading = styled(Typography)(({ theme }) => ({
 
 const fetchCitation = (
   doi: string,
+  dataCiteUrl: string | undefined,
   format: string,
   locale: string
 ): Promise<string> => {
@@ -33,7 +35,7 @@ const fetchCitation = (
   //Documentation found here: https://support.datacite.org/docs/datacite-content-resolver
   //api.datacite.org seems to work better than data.crosscite.org
   return axios
-    .get<string>(`https://api.datacite.org/text/x-bibliography/${doi}`, {
+    .get<string>(`${dataCiteUrl}/text/x-bibliography/${doi}`, {
       params,
     })
     .then((response) => {
@@ -56,6 +58,12 @@ const useCitation = (
   locale: string
 ): UseQueryResult<string> => {
   const { doi, formattedUsers, title, startDate } = citationProps;
+  const doiHandleUrl = useSelector(
+    (state: StateType) => state.dgcommon.urls.doiHandleUrl
+  );
+  const dataCiteUrl = useSelector(
+    (state: StateType) => state.dgcommon.urls.dataCiteUrl
+  );
 
   return useQuery<string, AxiosError>(
     [formattedUsers, title, startDate, publisherName, doi, format, locale],
@@ -70,11 +78,11 @@ const useCitation = (
         if (startDate) citation += `${startDate.slice(0, 4)}: `;
         if (title) citation += `${title}, `;
         citation += publisherName;
-        if (doi) citation += `, https://doi.org/${doi}`;
+        if (doi) citation += `, ${doiHandleUrl}/${doi}`;
 
         return citation;
       } else {
-        if (doi) return fetchCitation(doi, format, locale);
+        if (doi) return fetchCitation(doi, dataCiteUrl, format, locale);
         else throw new Error('No DOI was supplied');
       }
     },

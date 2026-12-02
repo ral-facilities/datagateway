@@ -21,12 +21,13 @@ import {
 } from '@mui/material';
 import debounce from 'lodash.debounce';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import {
   useGetDescendantTechniques,
   useSearchPANETTechniques,
 } from '../api/dois';
 import { BioPortalTerm } from '../app.types';
+import { StyledTooltip } from '../arrowtooltip.component';
 import DialogContent from '../dialogContent.component';
 import DialogTitle from '../dialogTitle.component';
 
@@ -101,8 +102,8 @@ const TechniqueSelector: React.FC<{
               ? // don't bother translating as this should be a developer focused message i.e. that they haven't configured DGW correctly
                 "Can't fetch techniques as BioPortal API URL not specified"
               : isError
-              ? t('DOIGenerationForm.bioportal_search_error')
-              : undefined
+                ? t('DOIGenerationForm.bioportal_search_error')
+                : undefined
           }
         />
       )}
@@ -163,7 +164,12 @@ const TechniqueDialog: React.FC<{
         <Grid container direction="column" spacing={1}>
           <Grid item>
             <Typography>
-              {t('DOIGenerationForm.technique_dialog_initial_help')}
+              <Trans
+                i18nKey="DOIGenerationForm.technique_dialog_initial_help"
+                components={{
+                  Link: <Link />,
+                }}
+              />
             </Typography>
           </Grid>
           <Grid item>
@@ -177,9 +183,12 @@ const TechniqueDialog: React.FC<{
             <>
               <Grid item>
                 <Typography>
-                  {t(
-                    'DOIGenerationForm.technique_dialog_select_technique_help'
-                  )}
+                  <Trans
+                    i18nKey="DOIGenerationForm.technique_dialog_select_technique_help"
+                    components={{
+                      Link: <Link />,
+                    }}
+                  />
                 </Typography>
               </Grid>
               {isError && (
@@ -217,7 +226,10 @@ const TechniqueDialog: React.FC<{
                         </TableCell>
                         <TableCell>
                           {
-                            <Link href={initiallySelectedTechnique['@id']}>
+                            <Link
+                              href={initiallySelectedTechnique['@id']}
+                              target="_blank"
+                            >
                               {initiallySelectedTechnique['@id']}
                             </Link>
                           }
@@ -226,12 +238,17 @@ const TechniqueDialog: React.FC<{
                       {descendantTechniques?.map((t) => (
                         <TableRow
                           key={t['@id']}
+                          sx={{ cursor: 'pointer' }}
                           onClick={(_event) => setSelectedTechnique(t)}
                           selected={selectedTechnique === t}
                         >
                           <TableCell>{getTechniqueDisplayName(t)}</TableCell>
                           <TableCell>
-                            {<Link href={t['@id']}>{t['@id']}</Link>}
+                            {
+                              <Link href={t['@id']} target="_blank">
+                                {t['@id']}
+                              </Link>
+                            }
                           </TableCell>
                         </TableRow>
                       ))}
@@ -262,11 +279,16 @@ const TechniqueDialog: React.FC<{
   );
 };
 
-const TechniquesAndSubjects: React.FC<{
+const TechniquesSamplesSubjects: React.FC<{
   techniques: BioPortalTerm[];
   setTechniques: React.Dispatch<React.SetStateAction<BioPortalTerm[]>>;
+  techniqueError: boolean;
+  samples: string[];
+  setSamples: React.Dispatch<React.SetStateAction<string[]>>;
+  sampleError: boolean;
   subjects: string[];
   setSubjects: React.Dispatch<React.SetStateAction<string[]>>;
+  subjectError: boolean;
   disabled: boolean;
   bioportalUrl: string | undefined;
 }> = (props) => {
@@ -274,14 +296,22 @@ const TechniquesAndSubjects: React.FC<{
   const {
     techniques,
     setTechniques,
+    techniqueError,
+    samples,
+    setSamples,
+    sampleError,
     subjects,
     setSubjects,
+    subjectError,
     disabled,
     bioportalUrl,
   } = props;
 
   const [isTechniqueDialogOpen, setIsTechniqueDialogOpen] =
     React.useState(false);
+
+  const [subjectsString, setSubjectsString] = React.useState('');
+  const [samplesString, setSamplesString] = React.useState('');
 
   return (
     <Paper
@@ -308,7 +338,14 @@ const TechniquesAndSubjects: React.FC<{
           </Grid>
           <Grid item>
             <Tooltip
-              title={t('DOIGenerationForm.techniques_subjects_help_tooltip')}
+              title={
+                <Trans
+                  i18nKey="DOIGenerationForm.techniques_subjects_help_tooltip"
+                  components={{
+                    Link: <Link />,
+                  }}
+                />
+              }
             >
               <HelpOutlineIcon fontSize="small" />
             </Tooltip>
@@ -316,30 +353,83 @@ const TechniquesAndSubjects: React.FC<{
         </Grid>
         <Grid container item spacing={1} direction="row">
           <Grid container item xs={12} alignItems="center" spacing={1}>
+            <Grid item xs="auto">
+              <StyledTooltip
+                title={t('DOIGenerationForm.add_technique_tooltip', {
+                  defaultValue: undefined,
+                })}
+                describeChild
+              >
+                <Button
+                  variant="contained"
+                  onClick={() => setIsTechniqueDialogOpen(true)}
+                  disabled={disabled}
+                >
+                  {t('DOIGenerationForm.add_technique')}
+                </Button>
+              </StyledTooltip>
+              <TechniqueDialog
+                open={isTechniqueDialogOpen}
+                changeOpen={setIsTechniqueDialogOpen}
+                addNewTechnique={(technique: BioPortalTerm) => {
+                  if (!techniques.includes(technique)) {
+                    setTechniques((existingTechniques) => [
+                      ...existingTechniques,
+                      technique,
+                    ]);
+                  }
+                }}
+                bioportalUrl={bioportalUrl}
+              />
+            </Grid>
             <Grid item xs>
               <Autocomplete
                 multiple
                 options={[]}
                 value={techniques}
                 onChange={(_event, value) => setTechniques(value)}
+                aria-hidden={techniques.length === 0 ? 'true' : undefined}
                 renderInput={(params) => (
                   <TextField
                     {...params}
-                    label={t('DOIGenerationForm.techniques')}
+                    label={
+                      techniques.length > 0
+                        ? t('DOIGenerationForm.techniques')
+                        : ''
+                    }
                     color="secondary"
+                    variant="outlined"
+                    FormHelperTextProps={{
+                      sx: {
+                        position: 'absolute',
+                        top: 16,
+                      },
+                    }}
                     InputProps={{
                       ...params.InputProps,
                       sx: {
                         cursor: 'default',
-                        backgroundColor: 'background.default',
+                        backgroundColor: (theme) =>
+                          theme.palette.mode === 'dark'
+                            ? theme.palette.grey[800]
+                            : theme.palette.grey[100],
+                        '& .MuiOutlinedInput-notchedOutline': {
+                          borderColor: 'rgba(0, 0, 0, 0) !important',
+                        },
                       },
                     }}
                     inputProps={{
                       ...params.inputProps,
                       readOnly: true,
+                      tabIndex: techniques.length === 0 ? -1 : undefined,
                       sx: { caretColor: 'transparent', cursor: 'default' },
                     }}
                     required={true}
+                    error={techniqueError}
+                    helperText={
+                      techniqueError &&
+                      t('DOIGenerationForm.no_technique_error')
+                    }
                   />
                 )}
                 getOptionLabel={getTechniqueDisplayName}
@@ -348,63 +438,143 @@ const TechniquesAndSubjects: React.FC<{
                 disabled={disabled}
               />
             </Grid>
-            <Grid item xs="auto">
-              <Button
-                variant="contained"
-                onClick={() => setIsTechniqueDialogOpen(true)}
-                disabled={disabled}
-              >
-                {t('DOIGenerationForm.add_technique')}
-              </Button>
-              <TechniqueDialog
-                open={isTechniqueDialogOpen}
-                changeOpen={setIsTechniqueDialogOpen}
-                addNewTechnique={(technique: BioPortalTerm) => {
-                  setTechniques((existingTechniques) => [
-                    ...existingTechniques,
-                    technique,
-                  ]);
+          </Grid>
+          <Grid container item xs={12} alignItems="center" spacing={1}>
+            <Grid item xs>
+              <Autocomplete
+                multiple
+                options={[]}
+                freeSolo
+                renderTags={(value: readonly string[], getTagProps) =>
+                  value.map((option: string, index: number) => {
+                    const { key, ...tagProps } = getTagProps({ index });
+                    return (
+                      <Chip
+                        variant="outlined"
+                        label={option}
+                        key={key}
+                        {...tagProps}
+                      />
+                    );
+                  })
+                }
+                value={samples}
+                inputValue={samplesString}
+                onInputChange={(_event, value) => setSamplesString(value)}
+                onChange={(_event, value) => {
+                  setSamples(value);
                 }}
-                bioportalUrl={bioportalUrl}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label={t('DOIGenerationForm.samples')}
+                    required={true}
+                    color="secondary"
+                    InputProps={{
+                      ...params.InputProps,
+                      sx: {
+                        backgroundColor: 'background.default',
+                      },
+                    }}
+                    error={sampleError}
+                  />
+                )}
+                disabled={disabled}
               />
             </Grid>
-          </Grid>
-          <Grid item xs={12}>
-            <Autocomplete
-              multiple
-              options={[]}
-              freeSolo
-              renderTags={(value: readonly string[], getTagProps) =>
-                value.map((option: string, index: number) => {
-                  const { key, ...tagProps } = getTagProps({ index });
-                  return (
-                    <Chip
-                      variant="outlined"
-                      label={option}
-                      key={key}
-                      {...tagProps}
-                    />
-                  );
-                })
-              }
-              value={subjects}
-              onChange={(_event, value) => setSubjects(value)}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  label={t('DOIGenerationForm.subjects')}
-                  required={true}
-                  color="secondary"
-                  InputProps={{
-                    ...params.InputProps,
-                    sx: {
-                      backgroundColor: 'background.default',
-                    },
+            <Grid item xs="auto">
+              <StyledTooltip
+                title={t('DOIGenerationForm.add_sample_tooltip', {
+                  defaultValue: undefined,
+                })}
+                describeChild
+              >
+                <Button
+                  variant="contained"
+                  onClick={() => {
+                    if (
+                      samplesString.length > 0 &&
+                      !samples.includes(samplesString)
+                    ) {
+                      setSamples([...samples, samplesString]);
+                      setSamplesString('');
+                    }
                   }}
-                />
-              )}
-              disabled={disabled}
-            />
+                  disabled={disabled}
+                >
+                  {t('DOIGenerationForm.add_sample')}
+                </Button>
+              </StyledTooltip>
+            </Grid>
+          </Grid>
+          <Grid container item xs={12} alignItems="center" spacing={1}>
+            <Grid item xs>
+              <Autocomplete
+                multiple
+                options={[]}
+                freeSolo
+                renderTags={(value: readonly string[], getTagProps) =>
+                  value.map((option: string, index: number) => {
+                    const { key, ...tagProps } = getTagProps({ index });
+                    return (
+                      <Chip
+                        variant="outlined"
+                        label={option}
+                        key={key}
+                        {...tagProps}
+                      />
+                    );
+                  })
+                }
+                value={subjects}
+                inputValue={subjectsString}
+                onInputChange={(_event, value) => setSubjectsString(value)}
+                onChange={(_event, value) => {
+                  if (!subjectsString.startsWith('sample:')) setSubjects(value);
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label={t('DOIGenerationForm.subjects_label')}
+                    required={true}
+                    color="secondary"
+                    InputProps={{
+                      ...params.InputProps,
+                      sx: {
+                        backgroundColor: 'background.default',
+                      },
+                    }}
+                    error={subjectError || subjectsString.startsWith('sample:')}
+                  />
+                )}
+                disabled={disabled}
+              />
+            </Grid>
+            <Grid item xs="auto">
+              <StyledTooltip
+                title={t('DOIGenerationForm.add_subject_tooltip', {
+                  defaultValue: undefined,
+                })}
+                describeChild
+              >
+                <Button
+                  variant="contained"
+                  onClick={() => {
+                    if (
+                      subjectsString.length > 0 &&
+                      !subjectsString.startsWith('sample:') &&
+                      !subjects.includes(subjectsString)
+                    ) {
+                      setSubjects([...subjects, subjectsString]);
+                      setSubjectsString('');
+                    }
+                  }}
+                  disabled={disabled}
+                >
+                  {t('DOIGenerationForm.add_subject')}
+                </Button>
+              </StyledTooltip>
+            </Grid>
           </Grid>
         </Grid>
       </Grid>
@@ -412,4 +582,4 @@ const TechniquesAndSubjects: React.FC<{
   );
 };
 
-export default TechniquesAndSubjects;
+export default TechniquesSamplesSubjects;

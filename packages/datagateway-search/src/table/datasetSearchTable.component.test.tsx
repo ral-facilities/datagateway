@@ -61,6 +61,7 @@ const mockSearchResults: SearchResult[] = [
       'investigation.title': 'Investigation test title',
       'investigation.name': 'Investigation test name',
       'investigation.startDate': 1560139200000,
+      'type.name': 'Type2',
     },
   },
 ];
@@ -222,11 +223,12 @@ describe('Dataset table component', () => {
     expect(queryAllRows()).toHaveLength(0);
   });
 
-  it('renders search results correctly', async () => {
-    renderComponent();
+  it('renders search results in DLS correctly', async () => {
+    renderComponent(FACILITY_NAME.dls);
 
     // check that column headers are shown correctly.
     expect(await findColumnHeaderByName('datasets.name')).toBeInTheDocument();
+    expect(await findColumnHeaderByName('datasets.type')).toBeInTheDocument();
     expect(
       await findColumnHeaderByName('datasets.datafile_count')
     ).toBeInTheDocument();
@@ -258,7 +260,7 @@ describe('Dataset table component', () => {
 
     await user.click(accordion);
 
-    const filterPanel = await screen.getByLabelText(
+    const filterPanel = screen.getByLabelText(
       'facetDimensionLabel.Dataset.name filter panel'
     );
 
@@ -281,6 +283,13 @@ describe('Dataset table component', () => {
           columnIndex: await findColumnIndexByName('datasets.name'),
         })
       ).getByText('Dataset test name')
+    ).toBeInTheDocument();
+    expect(
+      within(
+        findCellInRow(row, {
+          columnIndex: await findColumnIndexByName('datasets.type'),
+        })
+      ).getByText('Type2')
     ).toBeInTheDocument();
     expect(
       within(
@@ -320,7 +329,7 @@ describe('Dataset table component', () => {
   });
 
   it('renders search results in isis correctly', async () => {
-    renderComponent('isis');
+    renderComponent(FACILITY_NAME.isis);
 
     let rows: HTMLElement[] = [];
     await waitFor(async () => {
@@ -806,15 +815,13 @@ describe('Dataset table component', () => {
 
     renderComponent(FACILITY_NAME.isis);
 
-    await waitFor(async () => {
-      // the title should not be rendered as a link...
-      expect(
-        screen.queryByRole('link', { name: 'Dataset test name' })
-      ).toBeNull();
-      // ...but it should still be rendered as a normal text
-      expect(screen.getByText('Dataset test name')).toBeInTheDocument();
-    });
-    expect(await screen.findByText('10 B')).toBeInTheDocument();
+    // title should rendered as a normal text
+    expect(await screen.findByText('Dataset test name')).toBeInTheDocument();
+    // but not a link
+    expect(
+      screen.queryByRole('link', { name: 'Dataset test name' })
+    ).toBeNull();
+    expect(screen.getByText('10 B')).toBeInTheDocument();
   });
 
   it('does not render ISIS link when facilityCycleId cannot be found', async () => {
@@ -830,14 +837,12 @@ describe('Dataset table component', () => {
 
     renderComponent(FACILITY_NAME.isis);
 
-    await waitFor(async () => {
-      // the title should not be rendered as a link...
-      expect(
-        screen.queryByRole('link', { name: 'Dataset test name' })
-      ).toBeNull();
-      // ...but it should still be rendered as a normal text
-      expect(screen.getByText('Dataset test name')).toBeInTheDocument();
-    });
+    // title should rendered as a normal text
+    expect(await screen.findByText('Dataset test name')).toBeInTheDocument();
+    // but not a link
+    expect(
+      screen.queryByRole('link', { name: 'Dataset test name' })
+    ).toBeNull();
   });
 
   it('displays only the dataset name when there is no generic investigation to link to', async () => {
@@ -857,14 +862,12 @@ describe('Dataset table component', () => {
 
     renderComponent('data');
 
-    await waitFor(async () => {
-      // the title should not be rendered as a link...
-      expect(
-        screen.queryByRole('link', { name: 'Dataset test name' })
-      ).toBeNull();
-      // ...but it should still be rendered as a normal text
-      expect(screen.getByText('Dataset test name')).toBeInTheDocument();
-    });
+    // title should rendered as a normal text
+    expect(await screen.findByText('Dataset test name')).toBeInTheDocument();
+    // but not a link
+    expect(
+      screen.queryByRole('link', { name: 'Dataset test name' })
+    ).toBeNull();
   });
 
   it('displays only the dataset name when there is no DLS investigation to link to', async () => {
@@ -889,14 +892,12 @@ describe('Dataset table component', () => {
     );
     renderComponent(FACILITY_NAME.dls);
 
-    await waitFor(async () => {
-      // the title should not be rendered as a link...
-      expect(
-        screen.queryByRole('link', { name: 'Dataset test name' })
-      ).toBeNull();
-      // ...but it should still be rendered as a normal text
-      expect(screen.getByText('Dataset test name')).toBeInTheDocument();
-    });
+    // title should rendered as a normal text
+    expect(await screen.findByText('Dataset test name')).toBeInTheDocument();
+    // but not a link
+    expect(
+      screen.queryByRole('link', { name: 'Dataset test name' })
+    ).toBeNull();
   });
 
   it('displays only the dataset name when there is no ISIS investigation to link to', async () => {
@@ -921,13 +922,11 @@ describe('Dataset table component', () => {
     );
     renderComponent(FACILITY_NAME.isis);
 
-    await waitFor(async () => {
-      // the title should not be rendered as a link...
-      expect(
-        screen.queryByRole('link', { name: 'Dataset test name' })
-      ).toBeNull();
-      // ...but it should still be rendered as a normal text
-      expect(screen.getByText('Dataset test name')).toBeInTheDocument();
-    });
+    // title should rendered as a normal text
+    expect(await screen.findByText('Dataset test name')).toBeInTheDocument();
+    // but not a link
+    expect(
+      screen.queryByRole('link', { name: 'Dataset test name' })
+    ).toBeNull();
   });
 });

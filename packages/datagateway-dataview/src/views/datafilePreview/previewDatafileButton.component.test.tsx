@@ -110,6 +110,7 @@ describe('PreviewDatafileButton', () => {
     vi.mocked(readSciGatewayToken).mockReturnValue({
       sessionId: 'abcdef',
       username: 'anon/anon',
+      token: '1234abcdef',
     });
 
     renderComponent({ datafile: mockDatafile });
@@ -124,7 +125,7 @@ describe('PreviewDatafileButton', () => {
       })
     ).toHaveAttribute('aria-disabled', 'true');
 
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // eslint-disable-next-line testing-library/no-node-access
     await user.hover(previewButton.parentElement!);
 
     expect(

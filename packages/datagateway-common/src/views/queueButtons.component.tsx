@@ -10,10 +10,10 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import {
+  QueueEntity,
   useDownloadTypes,
   useQueueAllowed,
-  useQueueDataCollection,
-  useQueueVisit,
+  useQueueEntity,
 } from '../api/cart';
 import { DataCollection, Investigation } from '../app.types';
 import { StyledTooltip } from '../arrowtooltip.component';
@@ -23,21 +23,49 @@ import { StateType } from '../state/app.types';
 
 interface QueueEntityButtonProps {
   entityId: string;
+  entity: QueueEntity;
   totalSize?: number;
   label?: string;
   defaultFileNameFormat: string;
   iconButton?: boolean;
   disallowedBehaviour: 'hide' | 'disable';
-  queueHook: React.ComponentProps<
-    typeof DownloadConfirmDialog
-  >['submitDownloadHook'];
   customDisallowedConditions?: { disallowed: boolean; message: string }[];
 }
+
+const BaseQueueButton: React.FC<
+  { iconButton?: boolean; label?: string } & ButtonProps & IconButtonProps
+> = (props) => {
+  const [t] = useTranslation();
+  const { iconButton, label, ...restProps } = props;
+
+  if (iconButton)
+    return (
+      <IconButton
+        aria-label={t(label ?? 'buttons.queue_visit')}
+        size={'small'}
+        {...restProps}
+      >
+        <GetApp />
+      </IconButton>
+    );
+  return (
+    <Button
+      aria-label={t(label ?? 'buttons.queue_visit')}
+      variant="contained"
+      color="primary"
+      startIcon={<RestoreOutlined />}
+      disableElevation
+      {...restProps}
+    >
+      {t(label ?? 'buttons.queue_visit')}
+    </Button>
+  );
+};
 
 const QueueEntityButton: React.FC<QueueEntityButtonProps> = (props) => {
   const {
     entityId,
-    queueHook,
+    entity,
     totalSize,
     label,
     defaultFileNameFormat,
@@ -63,38 +91,9 @@ const QueueEntityButton: React.FC<QueueEntityButtonProps> = (props) => {
   const { data: accessMethods, refetch: refetchDownloadTypes } =
     useDownloadTypes(facilityName, downloadApiUrl);
 
-  const { data: isQueueAllowed } = useQueueAllowed();
+  const { data: isQueueAllowed } = useQueueAllowed(entity);
 
   const [showConfirmation, setShowConfirmation] = React.useState(false);
-
-  const BaseQueueButton = React.useCallback(
-    (props: ButtonProps & IconButtonProps): React.ReactElement => {
-      const OurButton = (props: ButtonProps): React.ReactElement => (
-        <Button
-          variant="contained"
-          color="primary"
-          startIcon={<RestoreOutlined />}
-          disableElevation
-          {...props}
-        >
-          {t(label ?? 'buttons.queue_visit')}
-        </Button>
-      );
-      const OurIconButton = (props: IconButtonProps): React.ReactElement => (
-        <IconButton size={'small'} {...props}>
-          <GetApp />
-        </IconButton>
-      );
-      const ButtonToUse = iconButton ? OurIconButton : OurButton;
-      return (
-        <ButtonToUse
-          aria-label={t(label ?? 'buttons.queue_visit')}
-          {...props}
-        />
-      );
-    },
-    [iconButton, t, label]
-  );
 
   const username = readSciGatewayToken().username;
   const loggedInAnonymously =
@@ -120,16 +119,18 @@ const QueueEntityButton: React.FC<QueueEntityButtonProps> = (props) => {
           customDisallowedReason
             ? customDisallowedReason.message
             : disableIfAnon
-            ? t('buttons.disallow_anon_tooltip')
-            : !isQueueAllowed && disallowedBehaviour === 'disable'
-            ? t('buttons.unable_to_queue_tooltip')
-            : ''
+              ? t('buttons.disallow_anon_tooltip')
+              : !isQueueAllowed && disallowedBehaviour === 'disable'
+                ? t('buttons.unable_to_queue_tooltip')
+                : ''
         }
         placement="bottom"
         arrow
       >
         <span style={iconButton ? { margin: 'auto' } : {}}>
           <BaseQueueButton
+            iconButton={iconButton}
+            label={label}
             onClick={() => {
               // refetch the download types when opening the dialogue to ensure statuses are up to date
               refetchDownloadTypes();
@@ -151,8 +152,8 @@ const QueueEntityButton: React.FC<QueueEntityButtonProps> = (props) => {
         downloadApiUrl={downloadApiUrl}
         accessMethods={accessMethods ?? {}}
         open={showConfirmation}
-        entityId={entityId}
-        submitDownloadHook={queueHook}
+        queueEntityInfo={{ entityId, entity }}
+        submitDownloadHook={useQueueEntity}
         setClose={() => setShowConfirmation(false)}
         defaultFileNameFormat={t(defaultFileNameFormat)}
       />
@@ -170,8 +171,8 @@ export const QueueVisitButton: React.FC<QueueVisitButtonProps> = (props) => {
   return (
     <QueueEntityButton
       entityId={investigation.visitId}
+      entity="visit"
       totalSize={investigation.fileSize}
-      queueHook={useQueueVisit}
       label={'buttons.queue_visit'}
       defaultFileNameFormat={
         'downloadConfirmDialog.download_name_visit_default_format'
@@ -203,8 +204,8 @@ export const QueueDataCollectionButton: React.FC<
   return (
     <QueueEntityButton
       entityId={dataCollection.id.toString()}
+      entity="dataCollection"
       totalSize={totalSize}
-      queueHook={useQueueDataCollection}
       label={'buttons.queue_data_collection'}
       defaultFileNameFormat={
         'downloadConfirmDialog.download_name_data_collection_default_format'

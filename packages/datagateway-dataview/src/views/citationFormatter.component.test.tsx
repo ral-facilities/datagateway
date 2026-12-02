@@ -8,7 +8,14 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axios from 'axios';
+import {
+  StateType,
+  dGCommonInitialState,
+  dGCommonReducer,
+} from 'datagateway-common';
 import React from 'react';
+import { Provider } from 'react-redux';
+import { combineReducers, createStore } from 'redux';
 import CitationFormatter from './citationFormatter.component';
 
 describe('Citation formatter component tests', () => {
@@ -28,9 +35,24 @@ describe('Citation formatter component tests', () => {
     componentProps: React.ComponentProps<typeof CitationFormatter>
   ): RenderResult =>
     render(
-      <QueryClientProvider client={queryClient}>
-        <CitationFormatter {...componentProps} />
-      </QueryClientProvider>
+      <Provider
+        store={createStore(
+          combineReducers<Partial<StateType>>({ dgcommon: dGCommonReducer }),
+          {
+            dgcommon: {
+              ...dGCommonInitialState,
+              urls: {
+                ...dGCommonInitialState.urls,
+                dataCiteUrl: 'https://example.com/datacite',
+              },
+            },
+          }
+        )}
+      >
+        <QueryClientProvider client={queryClient}>
+          <CitationFormatter {...componentProps} />
+        </QueryClientProvider>
+      </Provider>
     );
 
   beforeEach(() => {
@@ -133,14 +155,16 @@ describe('Citation formatter component tests', () => {
     });
 
     expect(axios.get).toHaveBeenCalledWith(
-      'https://api.datacite.org/text/x-bibliography/test',
+      'https://example.com/datacite/text/x-bibliography/test',
       expect.objectContaining({
         params,
       })
     );
-    expect(vi.mocked(axios.get).mock.calls[0][1]?.params.toString()).toBe(
-      params.toString()
-    );
+    expect(
+      (
+        vi.mocked(axios.get).mock.calls[0][1]?.params as URLSearchParams
+      ).toString()
+    ).toBe(params.toString());
 
     expect(await screen.findByText('This is a test')).toBeInTheDocument();
     expect(
@@ -204,14 +228,16 @@ describe('Citation formatter component tests', () => {
     });
 
     expect(axios.get).toHaveBeenCalledWith(
-      'https://api.datacite.org/text/x-bibliography/test',
+      'https://example.com/datacite/text/x-bibliography/test',
       expect.objectContaining({
         params,
       })
     );
-    expect(vi.mocked(axios.get).mock.calls[0][1]?.params.toString()).toBe(
-      params.toString()
-    );
+    expect(
+      (
+        vi.mocked(axios.get).mock.calls[0][1]?.params as URLSearchParams
+      ).toString()
+    ).toBe(params.toString());
 
     expect(
       await screen.findByText(

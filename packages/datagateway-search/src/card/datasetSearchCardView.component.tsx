@@ -2,41 +2,42 @@ import CalendarToday from '@mui/icons-material/CalendarToday';
 import ConfirmationNumber from '@mui/icons-material/ConfirmationNumber';
 import Fingerprint from '@mui/icons-material/Fingerprint';
 import Save from '@mui/icons-material/Save';
+import Title from '@mui/icons-material/Title';
+import { Grid, Paper, Typography, styled } from '@mui/material';
 import {
   AddToCartButton,
   CardView,
-  DatasetDetailsPanel,
   DLSDatasetDetailsPanel,
+  DatasetDetailsPanel,
   DownloadButton,
-  formatBytes,
+  FACILITY_NAME,
   ISISDatasetDetailsPanel,
-  parseSearchToQuery,
   SearchFilter,
   SearchResponse,
   SearchResultSource,
+  buildDatafileTableUrlForDataset,
+  buildDatasetLandingUrl,
+  buildDatasetTableUrlForInvestigation,
+  buildInvestigationLandingUrl,
+  formatBytes,
+  parseSearchToQuery,
   tableLink,
   useLuceneSearchInfinite,
   usePushDatasetFilter,
   usePushPage,
   usePushResults,
   useSort,
-  buildDatafileTableUrlForDataset,
-  buildDatasetLandingUrl,
-  buildDatasetTableUrlForInvestigation,
-  buildInvestigationLandingUrl,
-  FACILITY_NAME,
 } from 'datagateway-common';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Grid, Paper, styled, Typography } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { useHistory, useLocation } from 'react-router-dom';
-import { StateType } from '../state/app.types';
 import FacetPanel from '../facet/components/facetPanel/facetPanel.component';
-import { facetClassificationFromSearchResponses } from '../facet/facet';
 import SelectedFilterChips from '../facet/components/selectedFilterChips.component';
+import { facetClassificationFromSearchResponses } from '../facet/facet';
 import useFacetFilters from '../facet/useFacetFilters';
 import { useSearchResultCounter } from '../searchTabs/useSearchResultCounter';
+import { StateType } from '../state/app.types';
 
 interface DatasetCardViewProps {
   hierarchy: string;
@@ -101,15 +102,18 @@ const DatasetCardView: React.FC<DatasetCardViewProps> = (props) => {
           },
           {
             target: 'InvestigationInstrument',
-            dimensions: [{ dimension: 'instrument.name' }],
+            dimensions: [
+              { dimension: 'instrument.name' },
+              { dimension: 'instrument.fullName' },
+            ],
           },
         ],
       },
       currentTab === 'dataset' ? filters : {},
       {
         enabled: dataset,
-        // this select removes the facet count for the InvestigationInstrument.instrument.name
-        // facet since the number is confusing for datafiles
+        // this select removes the facet count for the InvestigationInstrument.instrument.name/fullName
+        // facet since the number is confusing for datasets
         select: (data) => ({
           ...data,
           pages: data.pages.map((searchResponse) => ({
@@ -123,6 +127,26 @@ const DatasetCardView: React.FC<DatasetCardViewProps> = (props) => {
                     'InvestigationInstrument.instrument.name': Object.keys(
                       searchResponse.dimensions?.[
                         'InvestigationInstrument.instrument.name'
+                      ]
+                    ).reduce(
+                      (
+                        accumulator: { [key: string]: undefined },
+                        current: string
+                      ) => {
+                        accumulator[current] = undefined;
+                        return accumulator;
+                      },
+                      {}
+                    ),
+                  }
+                : {}),
+              ...(searchResponse.dimensions?.[
+                'InvestigationInstrument.instrument.fullName'
+              ]
+                ? {
+                    'InvestigationInstrument.instrument.fullName': Object.keys(
+                      searchResponse.dimensions?.[
+                        'InvestigationInstrument.instrument.fullName'
                       ]
                     ).reduce(
                       (
@@ -252,6 +276,16 @@ const DatasetCardView: React.FC<DatasetCardViewProps> = (props) => {
           formatBytes(dataset.fileSize),
         disableSort: true,
       },
+      ...(hierarchy === FACILITY_NAME.dls
+        ? [
+            {
+              icon: Title,
+              label: t('datasets.type'),
+              dataKey: 'type.name',
+              disableSort: true,
+            },
+          ]
+        : []),
       ...(hierarchy !== FACILITY_NAME.isis
         ? [
             {
@@ -316,7 +350,7 @@ const DatasetCardView: React.FC<DatasetCardViewProps> = (props) => {
   const moreInformation = React.useCallback(
     (dataset: SearchResultSource) => {
       switch (hierarchy) {
-        case FACILITY_NAME.isis:
+        case FACILITY_NAME.isis: {
           let datasetsUrl: string | null = null;
           if (dataset['investigation.id'] && dataset['investigation.name']) {
             const formattedDataset = {
@@ -344,7 +378,7 @@ const DatasetCardView: React.FC<DatasetCardViewProps> = (props) => {
               }}
             />
           );
-
+        }
         case FACILITY_NAME.dls:
           return <DLSDatasetDetailsPanel rowData={dataset} />;
 

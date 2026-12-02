@@ -8,10 +8,12 @@ import {
   DOIRelationType,
   DOIResourceType,
 } from '../app.types';
+import { ResetPluginScrollType } from '../state/actions/actions.types';
 import DOIMetadataConfirmation from './DOIMetadataConfirmation.component';
 
 describe('DOI metadata confirmation component', () => {
   let props: React.ComponentProps<typeof DOIMetadataConfirmation>;
+  let events: CustomEvent<AnyAction>[] = [];
 
   const renderComponent = (): RenderResult =>
     render(<DOIMetadataConfirmation {...props} />, {
@@ -26,6 +28,12 @@ describe('DOI metadata confirmation component', () => {
 
   beforeEach(() => {
     user = userEvent.setup();
+
+    events = [];
+    document.dispatchEvent = (e: Event) => {
+      events.push(e as CustomEvent<AnyAction>);
+      return true;
+    };
 
     props = {
       draftMetadata: {
@@ -208,6 +216,7 @@ describe('DOI metadata confirmation component', () => {
       onConfirmClick: vi.fn(),
       deleteLoading: false,
       publishLoading: false,
+      doiHandleUrl: 'https://doi.org',
     };
   });
 
@@ -287,5 +296,22 @@ describe('DOI metadata confirmation component', () => {
         name: 'DOIGenerationForm.back_button',
       })
     ).toBeDisabled();
+  });
+
+  it('should reset scroll on mount', async ({ onTestFinished }) => {
+    const scrollToSpy = vi.spyOn(window, 'scrollTo');
+    onTestFinished(() => {
+      scrollToSpy.mockRestore();
+    });
+    renderComponent();
+
+    expect(scrollToSpy).toHaveBeenCalledWith({
+      top: 0,
+      left: 0,
+      behavior: 'instant',
+    });
+    expect(events[0].detail).toEqual({
+      type: ResetPluginScrollType,
+    });
   });
 });

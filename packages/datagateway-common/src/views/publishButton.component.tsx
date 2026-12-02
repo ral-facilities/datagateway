@@ -5,11 +5,12 @@ import {
   Dialog,
   Grid,
   IconButton,
+  Link,
   Typography,
 } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useOpenDataPublication } from '../api';
 import { DataPublication } from '../app.types';
 import { StyledTooltip } from '../arrowtooltip.component';
@@ -49,7 +50,6 @@ const PublishButton: React.FC<PublishButtonProps> = (props) => {
           // invalidate data publication info query
           if (
             query.queryKey[0] === 'dataPublication' &&
-            // eslint-disable-next-line eqeqeq
             query.queryKey[1] == dataPublication.id
           )
             return true;
@@ -57,7 +57,6 @@ const PublishButton: React.FC<PublishButtonProps> = (props) => {
           // invalidate data publication datacite info query
           if (
             query.queryKey[0] === 'doi' &&
-            // eslint-disable-next-line eqeqeq
             query.queryKey[1] == dataPublication.pid
           )
             return true;
@@ -66,7 +65,6 @@ const PublishButton: React.FC<PublishButtonProps> = (props) => {
           if (
             (query.queryKey[0] === 'dataPublicationContent' ||
               query.queryKey[0] === 'dataPublicationContentCount') &&
-            // eslint-disable-next-line eqeqeq
             query.queryKey[2] == dataPublication.id
           )
             return true;
@@ -116,9 +114,13 @@ const PublishButton: React.FC<PublishButtonProps> = (props) => {
             {!showRequestResult ? (
               <Grid container flexDirection="column">
                 <Grid item>
-                  {/* TODO: write data policy text */}
-                  <Typography variant="body2">
-                    {t('DOIPublishConfirmDialog.data_policy')}
+                  <Typography variant="body2" align="left">
+                    <Trans
+                      i18nKey="DOIPublishConfirmDialog.data_policy"
+                      components={{
+                        Link: <Link />,
+                      }}
+                    />
                   </Typography>
                 </Grid>
                 <Grid item alignSelf="end">

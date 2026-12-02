@@ -3,18 +3,24 @@ import axios, { AxiosError, AxiosHeaders } from 'axios';
 import log from 'loglevel';
 import {
   handleDOIAPIError,
-  isMintabilityErrorExpected,
+  useCheckDOI,
+  useCheckROR,
   useCheckUser,
   useDOI,
   useDeleteDraftVersion,
   useDraftVersionDOI,
+  useFunders,
   useGetDescendantTechniques,
   useIsCartMintable,
   useOpenDataPublication,
   usePublishDraftVersion,
   useSearchPANETTechniques,
 } from '.';
-import { ContributorType, DownloadCartItem } from '../app.types';
+import {
+  ContributorType,
+  DOIIdentifierType,
+  DownloadCartItem,
+} from '../app.types';
 import {
   createBioPortalTerm,
   createReactQueryWrapper,
@@ -140,57 +146,6 @@ describe('handleDOIAPIError', () => {
         message: 'Network Error, please reload the page or try again later',
       },
     });
-  });
-});
-
-// Entities do not belong to an existing session DOI: [15]
-//
-describe('isMintabilityErrorExpected', () => {
-  it("returns true if 403 error if the user isn't the PI", () => {
-    const error = {
-      response: {
-        status: 403,
-        data: { detail: 'User is not PI for: [1]' },
-      },
-    };
-
-    expect(isMintabilityErrorExpected(error)).toBe(true);
-  });
-
-  it('returns true if 400 error mentioning session DOIs for no session DOI error', () => {
-    const error = {
-      response: {
-        status: 400,
-        data: {
-          detail: 'Entities do not belong to an existing session DOI: [1]',
-        },
-      },
-    };
-
-    expect(isMintabilityErrorExpected(error)).toBe(true);
-  });
-
-  it('returns false for other error codes', () => {
-    const error = {
-      response: {
-        status: 422,
-      },
-    };
-
-    expect(isMintabilityErrorExpected(error)).toBe(false);
-  });
-
-  it('returns false for other 400 errors', () => {
-    const error = {
-      response: {
-        status: 400,
-        data: {
-          details: 'other error',
-        },
-      },
-    };
-
-    expect(isMintabilityErrorExpected(error)).toBe(false);
   });
 });
 
@@ -333,7 +288,7 @@ describe('doi api functions', () => {
     const doiMetadata = {
       title: 'Test title',
       description: 'Test description',
-      creators: [{ username: '1', contributor_type: ContributorType.Minter }],
+      creators: [{ username: '1', contributor_type: ContributorType.Creator }],
       related_items: [],
       subjects: [],
     };
@@ -654,6 +609,28 @@ describe('doi api functions', () => {
       expect(axios.post).not.toHaveBeenCalled();
     });
 
+    it('should log and retry unexpected errors', async () => {
+      const error = {
+        message: 'Test error message',
+        response: {
+          status: 400,
+        },
+      };
+      axios.post = vi.fn().mockRejectedValue(error);
+
+      const { result } = renderHook(
+        () =>
+          useIsCartMintable(mockCartItems, 'https://example.com/doi-minter'),
+        {
+          wrapper: createReactQueryWrapper(),
+        }
+      );
+      await waitFor(() => expect(result.current.isError).toBe(true));
+
+      expect(log.error).toHaveBeenCalled();
+      expect(axios.post).toHaveBeenCalledTimes(4);
+    });
+
     it('should not log expected errors or retry them', async () => {
       const error = {
         message: 'Test error message',
@@ -801,6 +778,233 @@ describe('useDOI', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(axios.get).toHaveBeenCalledTimes(4);
+  });
+});
+
+describe('useCheckDOI', () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('fetches DOI info from DataCite given a DOI', async () => {
+    axios.get = vi.fn().mockResolvedValue({
+      data: [{ DOI: 'doi', RA: 'DataCite' }],
+    });
+
+    const { result } = renderHook(() => useCheckDOI('doi'), {
+      wrapper: createReactQueryWrapper(),
+    });
+
+    expect(result.current.status).toBe('loading');
+    expect(result.current.fetchStatus).toBe('idle');
+    act(() => {
+      result.current.refetch();
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(axios.get).toHaveBeenCalledWith('https://doi.org/doiRA/doi');
+    expect(result.current.data).toEqual({
+      identifier: 'doi',
+      relatedIdentifierType: DOIIdentifierType.DOI,
+      relationType: '',
+    });
+  });
+
+  it('fetches DOI info from DataCite given a DOI link', async () => {
+    axios.get = vi.fn().mockResolvedValue({
+      data: [{ DOI: 'doi', RA: 'DataCite' }],
+    });
+
+    const { result } = renderHook(() => useCheckDOI('https://doi.org/doi'), {
+      wrapper: createReactQueryWrapper(),
+    });
+
+    expect(result.current.status).toBe('loading');
+    expect(result.current.fetchStatus).toBe('idle');
+    act(() => {
+      result.current.refetch();
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(axios.get).toHaveBeenCalledWith('https://doi.org/doiRA/doi');
+    expect(result.current.data).toEqual({
+      identifier: 'doi',
+      relatedIdentifierType: DOIIdentifierType.DOI,
+      relationType: '',
+    });
+  });
+
+  it('does not retry no doi found errors', async () => {
+    axios.get = vi.fn().mockResolvedValue({
+      data: [{ DOI: 'doi', status: 'DOI does not exist' }],
+    });
+
+    const { result } = renderHook(() => useCheckDOI('doi'), {
+      wrapper: createReactQueryWrapper(),
+    });
+
+    expect(result.current.status).toBe('loading');
+    expect(result.current.fetchStatus).toBe('idle');
+    act(() => {
+      result.current.refetch();
+    });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(axios.get).toHaveBeenCalledTimes(1);
+  });
+
+  it('should retry other errors', async () => {
+    const error = {
+      message: 'Test error message',
+      response: {
+        status: 400,
+      },
+    };
+    axios.get = vi.fn().mockRejectedValue(error);
+
+    const { result } = renderHook(() => useCheckDOI('doi'), {
+      wrapper: createReactQueryWrapper(),
+    });
+
+    expect(result.current.status).toBe('loading');
+    expect(result.current.fetchStatus).toBe('idle');
+    act(() => {
+      result.current.refetch();
+    });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(axios.get).toHaveBeenCalledTimes(4);
+  });
+});
+
+describe('useCheckROR', () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('fetches ROR info from ROR api given an ROR', async () => {
+    axios.get = vi.fn().mockResolvedValue({
+      data: { id: 'ror', names: [] },
+    });
+
+    const { result } = renderHook(
+      () => useCheckROR('ror', 'https://api.ror.org/v2/organizations'),
+      {
+        wrapper: createReactQueryWrapper(),
+      }
+    );
+
+    expect(result.current.status).toBe('loading');
+    expect(result.current.fetchStatus).toBe('idle');
+    act(() => {
+      result.current.refetch();
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(axios.get).toHaveBeenCalledWith(
+      'https://api.ror.org/v2/organizations/ror'
+    );
+    expect(result.current.data).toEqual({ id: 'ror', names: [] });
+  });
+
+  it('does not retry 404 errors', async () => {
+    const error = {
+      message: 'Test error message',
+      response: {
+        status: 404,
+      },
+    };
+    axios.get = vi.fn().mockRejectedValue(error);
+
+    const { result } = renderHook(
+      () => useCheckROR('ror', 'https://api.ror.org/v2/organizations'),
+      {
+        wrapper: createReactQueryWrapper(),
+      }
+    );
+
+    expect(result.current.status).toBe('loading');
+    expect(result.current.fetchStatus).toBe('idle');
+    act(() => {
+      result.current.refetch();
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(axios.get).toHaveBeenCalledTimes(1);
+  });
+
+  it('should retry other errors', async () => {
+    const error = {
+      message: 'Test error message',
+      response: {
+        status: 400,
+      },
+    };
+    axios.get = vi.fn().mockRejectedValue(error);
+
+    const { result } = renderHook(
+      () => useCheckROR('ror', 'https://api.ror.org/v2/organizations'),
+      {
+        wrapper: createReactQueryWrapper(),
+      }
+    );
+
+    expect(result.current.status).toBe('loading');
+    expect(result.current.fetchStatus).toBe('idle');
+    act(() => {
+      result.current.refetch();
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(axios.get).toHaveBeenCalledTimes(4);
+  });
+});
+
+describe('useFunders', () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('fetches a funding list from the specified URL and transforms the result correctly', async () => {
+    axios.get = vi.fn().mockResolvedValue({
+      data: [
+        'Funder 1',
+        {
+          funderName: 'Funder 2',
+          funderIdentifier: 'ror.2',
+          funderIdentifierType: 'ROR',
+        },
+        {
+          funderName: 'Funder 3',
+          awardNumber: ':unas',
+          funderIdentifier: 'ror.3',
+          funderIdentifierType: 'ROR',
+        },
+      ],
+    });
+
+    const { result } = renderHook(
+      () => useFunders('https://example.com/funders.json'),
+      {
+        wrapper: createReactQueryWrapper(),
+      }
+    );
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(axios.get).toHaveBeenCalledWith('https://example.com/funders.json');
+    expect(result.current.data).toEqual([
+      {
+        funderName: 'Funder 1',
+        awardNumber: ':unas',
+      },
+      {
+        funderName: 'Funder 2',
+        awardNumber: ':unas',
+        funderIdentifier: 'ror.2',
+        funderIdentifierType: 'ROR',
+      },
+      {
+        funderName: 'Funder 3',
+        awardNumber: ':unas',
+        funderIdentifier: 'ror.3',
+        funderIdentifierType: 'ROR',
+      },
+    ]);
   });
 });
 

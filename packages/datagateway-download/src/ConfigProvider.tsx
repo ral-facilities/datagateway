@@ -3,9 +3,11 @@ import React from 'react';
 import { settings } from './settings';
 
 export type DownloadSettings = Omit<CommonSettings, 'icatUrl'> &
-  DOISettings & {
+  Omit<DOISettings, 'doiHandleUrl'> &
+  Required<Pick<DOISettings, 'doiHandleUrl'>> & {
     fileCountMax?: number;
     totalSizeMax?: number;
+    localContactRole: string;
 
     /**
      * A map of UI flags that can toggle certain UI features..
@@ -15,6 +17,7 @@ export type DownloadSettings = Omit<CommonSettings, 'icatUrl'> &
        * Enables download progress to be displayed in download status tables when set to true.
        */
       downloadProgress: boolean;
+      disableContributors: boolean;
     };
   };
 
@@ -24,12 +27,16 @@ const initialConfiguration: DownloadSettings = {
   downloadApiUrl: '',
   idsUrl: '',
   doiMinterUrl: '',
+  doiHandleUrl: 'https://doi.org',
+  rorApiUrl: '',
   fileCountMax: undefined,
   totalSizeMax: undefined,
+  localContactRole: 'local_contact|DataCollector',
   routes: [],
   helpSteps: [],
   uiFeatures: {
     downloadProgress: false,
+    disableContributors: true,
   },
 };
 

@@ -42,13 +42,6 @@ import {
 } from '../downloadApiHooks';
 
 import { downloadPreparedCart } from '../downloadApi';
-import DownloadCartItemLink from './downloadCartItemLink.component';
-import {
-  buildDatafileUrl,
-  buildDatasetUrl,
-  buildInvestigationUrl,
-} from './urlBuilders';
-
 interface DownloadCartTableProps {
   statusTabRedirect: () => void;
 }
@@ -59,7 +52,6 @@ const DownloadCartTable: React.FC<DownloadCartTableProps> = (
   const {
     fileCountMax,
     totalSizeMax,
-    apiUrl,
     facilityName,
     doiMinterUrl,
     dataCiteUrl,
@@ -137,7 +129,7 @@ const DownloadCartTable: React.FC<DownloadCartTableProps> = (
           ...item,
           size: fileSizesAndCounts?.[index]?.data?.fileSize ?? -1,
           fileCount: fileSizesAndCounts?.[index]?.data?.fileCount ?? -1,
-        } as DownloadCartTableItem)
+        }) as DownloadCartTableItem
     );
     const filteredData = sizeAndCountAddedData?.filter((item) => {
       for (const [key, value] of Object.entries(filters)) {
@@ -155,9 +147,10 @@ const DownloadCartTable: React.FC<DownloadCartTableProps> = (
             case 'exact':
               if (tableValue !== value.value) return false;
               break;
-            default:
+            default: {
               const exhaustiveCheck: never = value.type;
               throw new Error(`Unhandled text filter type: ${exhaustiveCheck}`);
+            }
           }
         }
       }
@@ -189,26 +182,41 @@ const DownloadCartTable: React.FC<DownloadCartTableProps> = (
     return filteredData?.sort(sortCartItems);
   }, [cartItems, fileSizesAndCounts, filters, sort]);
 
-  const unmintableEntityIDs: number[] | undefined = React.useMemo(
+  const unmintableEntityIDs = React.useMemo(
     () =>
       mintableError !== null &&
       isMintabilityErrorExpected(mintableError) &&
-      typeof mintableError?.response?.data?.detail === 'string'
-        ? JSON.parse(
-            mintableError.response.data.detail.substring(
-              mintableError.response.data.detail.indexOf('['),
-              mintableError.response.data.detail.lastIndexOf(']') + 1
-            )
-          )
+      mintableError?.response?.data &&
+      'investigation_ids' in mintableError.response.data
+        ? mintableError.response.data
         : undefined,
     [mintableError]
   );
 
   const unmintableRowIDs = React.useMemo(() => {
     if (unmintableEntityIDs && sortedAndFilteredData) {
-      return unmintableEntityIDs.map((id) =>
-        sortedAndFilteredData.findIndex((entity) => entity.entityId === id)
-      );
+      return Object.keys(unmintableEntityIDs.investigation_ids)
+        .map((id) =>
+          sortedAndFilteredData.findIndex(
+            (entity) =>
+              entity.entityType === 'investigation' &&
+              `${entity.entityId}` === id
+          )
+        )
+        .concat(
+          Object.keys(unmintableEntityIDs.dataset_ids).map((id) =>
+            sortedAndFilteredData.findIndex(
+              (entity) =>
+                entity.entityType === 'dataset' && `${entity.entityId}` === id
+            )
+          ),
+          Object.keys(unmintableEntityIDs.datafile_ids).map((id) =>
+            sortedAndFilteredData.findIndex(
+              (entity) =>
+                entity.entityType === 'datafile' && `${entity.entityId}` === id
+            )
+          )
+        );
     } else {
       return [];
     }
@@ -225,53 +233,14 @@ const DownloadCartTable: React.FC<DownloadCartTableProps> = (
         filterComponent: textFilter,
         cellContentRenderer: (props) => {
           const item: DownloadCartItem = props.rowData;
-
-          switch (item.entityType) {
-            case 'investigation':
-              return (
-                <DownloadCartItemLink
-                  cartItem={item}
-                  linkBuilder={() =>
-                    buildInvestigationUrl({
-                      apiUrl,
-                      facilityName,
-                      investigationId: item.entityId,
-                    })
-                  }
-                />
-              );
-
-            case 'dataset':
-              return (
-                <DownloadCartItemLink
-                  cartItem={item}
-                  linkBuilder={() =>
-                    buildDatasetUrl({
-                      apiUrl,
-                      facilityName,
-                      datasetId: item.entityId,
-                    })
-                  }
-                />
-              );
-
-            case 'datafile':
-              return (
-                <DownloadCartItemLink
-                  cartItem={item}
-                  linkBuilder={() =>
-                    buildDatafileUrl({
-                      apiUrl,
-                      facilityName,
-                      datafileId: item.entityId,
-                    })
-                  }
-                />
-              );
-
-            default:
-              return item.name;
-          }
+          return (
+            <Link
+              component={RouterLink}
+              to={`/redirect/${facilityName}/${item.entityType}/id/${item.entityId}`}
+            >
+              {item.name}
+            </Link>
+          );
         },
       },
       {
@@ -295,15 +264,14 @@ const DownloadCartTable: React.FC<DownloadCartTableProps> = (
         },
       },
     ],
-    [apiUrl, facilityName, t, textFilter]
+    [facilityName, t, textFilter]
   );
   const onSort: React.ComponentProps<typeof Table>['onSort'] =
     React.useCallback(
       (column, order, _, shiftDown) => {
         if (order) {
-          shiftDown
-            ? setSort({ ...sort, [column]: order })
-            : setSort({ [column]: order });
+          if (shiftDown) setSort({ ...sort, [column]: order });
+          else setSort({ [column]: order });
         } else {
           const { [column]: order, ...restOfSort } = sort;
           setSort(restOfSort);
@@ -633,8 +601,8 @@ const DownloadCartTable: React.FC<DownloadCartTableProps> = (
                         cartMintabilityLoading
                           ? t('downloadCart.mintability_loading')
                           : !mintable
-                          ? t('downloadCart.not_mintable')
-                          : ''
+                            ? t('downloadCart.not_mintable')
+                            : ''
                       }
                       onMouseEnter={() => setGenerateDOIButtonHover(true)}
                       onMouseLeave={() => setGenerateDOIButtonHover(false)}

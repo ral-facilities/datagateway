@@ -89,15 +89,18 @@ const DatasetSearchTable: React.FC<DatasetTableProps> = ({ hierarchy }) => {
           },
           {
             target: 'InvestigationInstrument',
-            dimensions: [{ dimension: 'instrument.name' }],
+            dimensions: [
+              { dimension: 'instrument.name' },
+              { dimension: 'instrument.fullName' },
+            ],
           },
         ],
       },
       currentTab === 'dataset' ? filters : {},
       {
         enabled: dataset,
-        // this select removes the facet count for the InvestigationInstrument.instrument.name
-        // facet since the number is confusing for datafiles
+        // this select removes the facet count for the InvestigationInstrument.instrument.name/fullName
+        // facet since the number is confusing for datasets
         select: (data) => ({
           ...data,
           pages: data.pages.map((searchResponse) => ({
@@ -111,6 +114,26 @@ const DatasetSearchTable: React.FC<DatasetTableProps> = ({ hierarchy }) => {
                     'InvestigationInstrument.instrument.name': Object.keys(
                       searchResponse.dimensions?.[
                         'InvestigationInstrument.instrument.name'
+                      ]
+                    ).reduce(
+                      (
+                        accumulator: { [key: string]: undefined },
+                        current: string
+                      ) => {
+                        accumulator[current] = undefined;
+                        return accumulator;
+                      },
+                      {}
+                    ),
+                  }
+                : {}),
+              ...(searchResponse.dimensions?.[
+                'InvestigationInstrument.instrument.fullName'
+              ]
+                ? {
+                    'InvestigationInstrument.instrument.fullName': Object.keys(
+                      searchResponse.dimensions?.[
+                        'InvestigationInstrument.instrument.fullName'
                       ]
                     ).reduce(
                       (
@@ -243,9 +266,18 @@ const DatasetSearchTable: React.FC<DatasetTableProps> = ({ hierarchy }) => {
         },
         disableSort: true,
       },
+      ...(hierarchy === FACILITY_NAME.dls
+        ? [
+            {
+              label: t('datasets.type'),
+              dataKey: 'type.name',
+              disableSort: true,
+            },
+          ]
+        : []),
       {
         label: t('datasets.size'),
-        dataKey: 'size',
+        dataKey: 'fileSize',
         cellContentRenderer: (cellProps: TableCellProps) => {
           return formatBytes(cellProps.rowData.fileSize);
         },
@@ -322,7 +354,7 @@ const DatasetSearchTable: React.FC<DatasetTableProps> = ({ hierarchy }) => {
     React.useCallback(
       ({ rowData, detailsPanelResize }) => {
         switch (hierarchy) {
-          case FACILITY_NAME.isis:
+          case FACILITY_NAME.isis: {
             const dataset = rowData as SearchResultSource;
             let url: string | null = null;
             if (dataset['investigation.id'] && dataset['investigation.name']) {
@@ -354,6 +386,7 @@ const DatasetSearchTable: React.FC<DatasetTableProps> = ({ hierarchy }) => {
                 }}
               />
             );
+          }
 
           case FACILITY_NAME.dls:
             return (

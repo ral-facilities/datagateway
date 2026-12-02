@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import axios from 'axios';
-import { createMemoryHistory, History } from 'history';
+import { History, createMemoryHistory } from 'history';
 import React from 'react';
 import { Router } from 'react-router-dom';
 import type { MockInstance } from 'vitest';
@@ -8,6 +8,7 @@ import {
   FiltersType,
   Investigation,
   QueryParams,
+  SearchResultSource,
   SortType,
 } from '../app.types';
 import handleICATError from '../handleICATError';
@@ -85,6 +86,17 @@ describe('generic api functions', () => {
       ).toEqual('Instrument 1');
     });
 
+    it('nestedValue returns correct data for non nested data with . in the dataKey', () => {
+      const investigation: SearchResultSource = {
+        id: 0,
+        name: 'test',
+        title: 'Investigation title',
+        visitId: '1',
+        'type.name': 'type',
+      };
+      expect(nestedValue(investigation, 'type.name')).toEqual('type');
+    });
+
     it('nestedValue returns empty string when provided with a falsy entry', () => {
       const investigation: Investigation = {
         id: 0,
@@ -99,7 +111,7 @@ describe('generic api functions', () => {
   describe('parseSearchToQuery', () => {
     it('parses query string successfully', () => {
       const query =
-        '?view=table&search=test&page=1&results=10&filters={"name"%3A{"value"%3A"test"%2C"type"%3A"include"}}&sort={"name"%3A"asc"}&doiType=session';
+        '?view=table&search=test&page=1&results=10&filters={"name"%3A{"value"%3A"test"%2C"type"%3A"include"}}&sort={"name"%3A"asc"}&doiType={"view"%3A"session","open"%3Atrue}';
 
       expect(parseSearchToQuery(query)).toEqual({
         view: 'table',
@@ -116,7 +128,7 @@ describe('generic api functions', () => {
         startDate: null,
         endDate: null,
         currentTab: 'investigation',
-        doiType: 'session',
+        doiType: { view: 'session', open: true },
       });
     });
 
@@ -1103,9 +1115,9 @@ describe('generic api functions', () => {
   describe('useCustomFilterCount', () => {
     it('sends axios request to fetch filter counts and returns successful response', async () => {
       const filterKey = 'title';
-      vi.mocked(axios.get).mockImplementation((url, options) =>
+      vi.mocked(axios.get).mockImplementation((_url, options) =>
         Promise.resolve({
-          data: JSON.parse(options.params.get('where'))[filterKey].eq ?? 0,
+          data: JSON.parse(options?.params.get('where'))[filterKey].eq ?? 0,
         })
       );
 

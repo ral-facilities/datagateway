@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-empty-function */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { History, createMemoryHistory } from 'history';
@@ -13,7 +12,14 @@ import { BioPortalTerm } from './app.types';
 import type { StateType } from './state/app.types';
 import { initialState } from './state/reducers/dgcommon.reducer';
 
-failOnConsole();
+failOnConsole({
+  allowMessage: (message) => {
+    // first should be resolved by MUIv6 upgrade, second by MUI9.4 upgrade
+    return /loadingPosition="start" should be used in combination with startIcon|You are providing a disabled `button` child to the Tooltip component/.test(
+      message
+    );
+  },
+});
 
 vi.setConfig({ testTimeout: 20_000 });
 
@@ -34,6 +40,7 @@ if (typeof window.URL.revokeObjectURL === 'undefined') {
     value: () => {},
   });
 }
+window.scrollTo = vi.fn();
 
 // Add in ResizeObserver as it's not in jsdom's environment
 vi.stubGlobal(
@@ -114,6 +121,7 @@ export const createReactQueryWrapper = (
         downloadApiUrl: 'https://example.com/topcat',
         dataCiteUrl: 'https://example.com/datacite',
         doiMinterUrl: 'https://example.com/doi-minter',
+        rorApiUrl: 'https://example.com/ror',
       },
     },
   };

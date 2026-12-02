@@ -39,13 +39,13 @@ import {
 } from 'react-router-dom';
 import { StateType } from '../state/app.types';
 import DOITypeSelector from '../views/doiTypeSelector.component';
+import InstrumentLandingPage from '../views/landing/instrumentLanding.component';
 import RoleSelector from '../views/roleSelector.component';
 import PageBreadcrumbs from './breadcrumbs.component';
 import PageRouting from './pageRouting.component';
 import { DoiRedirect, GenericRedirect } from './redirect.component';
 import TranslatedHomePage from './translatedHomePage.component';
 
-// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 const getTablePaperStyle = (
   displayFilterMessage: boolean,
   tablePaperHeight: string
@@ -90,6 +90,7 @@ export const paths = {
   homepage: '/datagateway',
   root: '/browse',
   doiRedirect: '/doi-redirect/:facilityName/:entityName/:entityId',
+  instrumentLandingPage: '/instrument/:instrumentId',
   genericRedirect:
     '/redirect/:facilityName/:entityName/:entityField/:fieldValue',
   myData: {
@@ -205,8 +206,8 @@ const NavBar = React.memo(
     const landingPages = isDataPublication
       ? paths.dataPublications.landing
       : isISISRoute
-      ? paths.landing
-      : [];
+        ? paths.landing
+        : [];
     const landingPageEntities = Object.values(landingPages).map(
       (x) => x.split('/')[x.split('/').length - 2]
     );
@@ -398,9 +399,8 @@ const StyledRouting = (props: {
   );
 
   React.useEffect(() => {
-    breadcrumbDiv
-      ? setBreadcrumbHeight(`${breadcrumbDiv.clientHeight}px`)
-      : setBreadcrumbHeight('30px');
+    if (breadcrumbDiv) setBreadcrumbHeight(`${breadcrumbDiv.clientHeight}px`);
+    else setBreadcrumbHeight('30px');
   }, [breadcrumbDiv, breadcrumbDiv?.clientHeight]);
 
   // Footer is 36px
@@ -476,7 +476,6 @@ const ViewRouting = React.memo(
       <SwitchRouting>
         {/* For "landing" paths, don't use a containing Paper */}
         <Route
-          exact
           path={[
             ...Object.values(paths.landing),
             ...Object.values(paths.dataPublications.landing),
@@ -551,8 +550,8 @@ const getToggle = (pathname: string, view: ViewsType): boolean => {
         ? true
         : false
       : getView() === 'card'
-      ? true
-      : false
+        ? true
+        : false
     : false;
 };
 
@@ -598,7 +597,8 @@ const DataviewPageContainer: React.FC = () => {
   });
 
   React.useEffect(() => {
-    loading ? setlinearProgressHeight('4px') : setlinearProgressHeight('0px');
+    if (loading) setlinearProgressHeight('4px');
+    else setlinearProgressHeight('0px');
   }, [loading]);
 
   const isCountFetchingNum = useIsFetching(['count'], {
@@ -667,6 +667,11 @@ const DataviewPageContainer: React.FC = () => {
     [location.search]
   );
 
+  const { doiType } = React.useMemo(
+    () => parseSearchToQuery(location.search),
+    [location.search]
+  );
+
   const dlsDefaultFilters = {
     startDate: {
       endDate: `${new Date(Date.now()).toISOString().split('T')[0]}`,
@@ -674,7 +679,7 @@ const DataviewPageContainer: React.FC = () => {
   };
 
   const disabled =
-    Object.keys(filters).length === 0 ||
+    (Object.keys(filters).length === 0 && doiType === null) ||
     (location.pathname === paths.myData.dls &&
       JSON.stringify(filters) === JSON.stringify(dlsDefaultFilters))
       ? true
@@ -682,11 +687,14 @@ const DataviewPageContainer: React.FC = () => {
 
   const pushFilters = useUpdateQueryParam('filters', 'push');
 
+  const pushDOIType = useUpdateQueryParam('doiType', 'push');
+
   const handleButtonClearFilters = (): void => {
     if (location.pathname === paths.myData.dls) {
       pushFilters(dlsDefaultFilters);
     } else {
       pushFilters({});
+      pushDOIType(null);
     }
   };
 
@@ -813,6 +821,9 @@ const PageContainer: React.FC = () => {
       </Route>
       <Route path={paths.genericRedirect}>
         <GenericRedirect />
+      </Route>
+      <Route path={paths.instrumentLandingPage}>
+        <InstrumentLandingPage />
       </Route>
       {/* Load the standard dataview pageContainer */}
       <Route>

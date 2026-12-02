@@ -12,5 +12,16 @@
   "separateMinorPatch": true,
   "patch": {
     "enabled": false
-  }
+  },
+  "vulnerabilityAlerts": {
+    "patch": {
+      "enabled": true
+    }
+  },
+  "packageRules": [
+    {
+      "matchDatasources": ["docker"],
+      "patch": { "enabled": true }
+    }
+  ]
 }

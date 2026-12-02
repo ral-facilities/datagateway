@@ -8,6 +8,7 @@ import {
 } from '@mui/material';
 import {
   DOIViewType,
+  StyledTooltip,
   parseSearchToQuery,
   usePushQueryParams,
 } from 'datagateway-common';
@@ -32,11 +33,45 @@ const DOITypeSelector = (props: DOITypeSelectorProps): React.ReactElement => {
 
   const handleType = (
     _event: React.MouseEvent<HTMLElement>,
-    newType: NonNullable<DOIViewType>
+    newType: DOIViewType | null
   ): void => {
-    pushQueryParams({ doiType: newType });
+    if (newType !== null)
+      pushQueryParams({
+        doiType: {
+          view: newType,
+          open: newType === 'user' ? undefined : doiType?.open,
+          pi: doiType?.pi,
+        },
+      });
   };
 
+  const handleOpenOrClosed = (
+    _event: React.MouseEvent<HTMLElement>,
+    newOpenOrClosed: boolean | 'undefined' | null
+  ): void => {
+    if (newOpenOrClosed !== null)
+      pushQueryParams({
+        doiType: {
+          view: doiType?.view ?? 'all',
+          open: newOpenOrClosed === 'undefined' ? undefined : newOpenOrClosed,
+          pi: doiType?.pi,
+        },
+      });
+  };
+
+  const handlePIorAny = (
+    _event: React.MouseEvent<HTMLElement>,
+    newPIorAny: boolean | 'undefined' | null
+  ): void => {
+    if (newPIorAny !== null)
+      pushQueryParams({
+        doiType: {
+          view: doiType?.view ?? 'all',
+          open: doiType?.open,
+          pi: newPIorAny === 'undefined' ? undefined : newPIorAny,
+        },
+      });
+  };
   return (
     <Grid container item direction="row" xs="auto" spacing={1}>
       <Grid container item direction="column" ml={1} xs="auto">
@@ -49,38 +84,105 @@ const DOITypeSelector = (props: DOITypeSelectorProps): React.ReactElement => {
         </Grid>
         <Grid item>
           <ToggleButtonGroup
-            value={doiType ?? (type === 'myDOIs' ? 'minter' : 'session')}
+            value={doiType?.view ?? 'all'}
             exclusive
             onChange={handleType}
             aria-labelledby="doi-type-selector-label"
             size="small"
           >
             {/* Padding values to make these buttons the same height as the clear filters button */}
-            {type === 'myDOIs' && (
-              <ToggleButton value="minter" sx={{ p: '3px 7px' }}>
-                {t('my_doi_table.minter')}
+            <StyledTooltip
+              title={
+                type === 'myDOIs'
+                  ? t('my_doi_table.all_tooltip')
+                  : t('all_doi_table.all_tooltip')
+              }
+              describeChild
+            >
+              <ToggleButton value="all" sx={{ p: '3px 7px' }}>
+                {type === 'myDOIs'
+                  ? t('my_doi_table.all')
+                  : t('all_doi_table.all')}
               </ToggleButton>
-            )}
-            <ToggleButton value="user" sx={{ p: '3px 7px' }}>
-              {type === 'myDOIs'
-                ? t('my_doi_table.user')
-                : t('all_doi_table.user')}
-            </ToggleButton>
-            <ToggleButton value="session" sx={{ p: '3px 7px' }}>
-              {type === 'myDOIs'
-                ? t('my_doi_table.session')
-                : t('all_doi_table.session')}
-            </ToggleButton>
+            </StyledTooltip>
+
+            <StyledTooltip
+              title={
+                type === 'myDOIs'
+                  ? t('my_doi_table.user_tooltip')
+                  : t('all_doi_table.user_tooltip')
+              }
+              describeChild
+            >
+              <ToggleButton value="user" sx={{ p: '3px 7px' }}>
+                {type === 'myDOIs'
+                  ? t('my_doi_table.user')
+                  : t('all_doi_table.user')}
+              </ToggleButton>
+            </StyledTooltip>
+            <StyledTooltip
+              title={
+                type === 'myDOIs'
+                  ? t('my_doi_table.session_tooltip')
+                  : t('all_doi_table.session_tooltip')
+              }
+              describeChild
+            >
+              <ToggleButton value="session" sx={{ p: '3px 7px' }}>
+                {type === 'myDOIs'
+                  ? t('my_doi_table.session')
+                  : t('all_doi_table.session')}
+              </ToggleButton>
+            </StyledTooltip>
           </ToggleButtonGroup>
         </Grid>
       </Grid>
-      {/* TODO: uncomment when we can query datagateway-api for is null/is not null */}
-      {/* {(doiType === 'session' ||
-        doiType === 'closedSession' ||
-        doiType === 'openSession') && (
+      {type === 'myDOIs' && (
         <Grid container item direction="column" xs="auto">
           <Grid item>
-            <Typography component={'label'} id="doi-type-selector-label">
+            <Typography component={'label'} id="doi-pi-selector-label">
+              {t('my_doi_table.pi_button_group_aria_label')}
+            </Typography>
+          </Grid>
+          <Grid item>
+            <ToggleButtonGroup
+              value={doiType?.pi ?? 'undefined'}
+              exclusive
+              onChange={handlePIorAny}
+              aria-labelledby="doi-pi-selector-label"
+              size="small"
+            >
+              <StyledTooltip
+                title={t('my_doi_table.pi_or_any_tooltip')}
+                describeChild
+              >
+                <ToggleButton value={'undefined'} sx={{ p: '3px 7px' }}>
+                  {t('my_doi_table.pi_or_any')}
+                </ToggleButton>
+              </StyledTooltip>
+              <StyledTooltip title={t('my_doi_table.pi_tooltip')} describeChild>
+                <ToggleButton value={true} sx={{ p: '3px 7px' }}>
+                  {t('my_doi_table.pi')}
+                </ToggleButton>
+              </StyledTooltip>
+              <StyledTooltip
+                title={t('my_doi_table.any_tooltip')}
+                describeChild
+              >
+                <ToggleButton value={false} sx={{ p: '3px 7px' }}>
+                  {t('my_doi_table.any')}
+                </ToggleButton>
+              </StyledTooltip>
+            </ToggleButtonGroup>
+          </Grid>
+        </Grid>
+      )}
+      {(doiType === null ||
+        doiType.view === 'all' ||
+        doiType.view === 'session') && (
+        <Grid container item direction="column" xs="auto">
+          <Grid item>
+            <Typography component={'label'} id="doi-open-selector-label">
               {type === 'myDOIs'
                 ? t('my_doi_table.open_button_group_aria_label')
                 : t('all_doi_table.open_button_group_aria_label')}
@@ -88,31 +190,58 @@ const DOITypeSelector = (props: DOITypeSelectorProps): React.ReactElement => {
           </Grid>
           <Grid item>
             <ToggleButtonGroup
-              value={doiType}
+              value={doiType?.open ?? 'undefined'}
               exclusive
-              onChange={handleType}
-              aria-labelledby="doi-type-selector-label"
+              onChange={handleOpenOrClosed}
+              aria-labelledby="doi-open-selector-label"
               size="small"
             >
-              <ToggleButton value="session" sx={{ p: '3px 7px' }}>
-                {type === 'myDOIs'
-                  ? t('my_doi_table.open_or_closed')
-                  : t('all_doi_table.open_or_closed')}
-              </ToggleButton>
-              <ToggleButton value="openSession" sx={{ p: '3px 7px' }}>
-                {type === 'myDOIs'
-                  ? t('my_doi_table.open')
-                  : t('all_doi_table.open')}
-              </ToggleButton>
-              <ToggleButton value="closedSession" sx={{ p: '3px 7px' }}>
-                {type === 'myDOIs'
-                  ? t('my_doi_table.closed')
-                  : t('all_doi_table.closed')}
-              </ToggleButton>
+              <StyledTooltip
+                title={
+                  type === 'myDOIs'
+                    ? t('my_doi_table.open_or_closed_tooltip')
+                    : t('all_doi_table.open_or_closed_tooltip')
+                }
+                describeChild
+              >
+                <ToggleButton value={'undefined'} sx={{ p: '3px 7px' }}>
+                  {type === 'myDOIs'
+                    ? t('my_doi_table.open_or_closed')
+                    : t('all_doi_table.open_or_closed')}
+                </ToggleButton>
+              </StyledTooltip>
+              <StyledTooltip
+                title={
+                  type === 'myDOIs'
+                    ? t('my_doi_table.open_tooltip')
+                    : t('all_doi_table.open_tooltip')
+                }
+                describeChild
+              >
+                <ToggleButton value={true} sx={{ p: '3px 7px' }}>
+                  {type === 'myDOIs'
+                    ? t('my_doi_table.open')
+                    : t('all_doi_table.open')}
+                </ToggleButton>
+              </StyledTooltip>
+              <StyledTooltip
+                title={
+                  type === 'myDOIs'
+                    ? t('my_doi_table.closed_tooltip')
+                    : t('all_doi_table.closed_tooltip')
+                }
+                describeChild
+              >
+                <ToggleButton value={false} sx={{ p: '3px 7px' }}>
+                  {type === 'myDOIs'
+                    ? t('my_doi_table.closed')
+                    : t('all_doi_table.closed')}
+                </ToggleButton>
+              </StyledTooltip>
             </ToggleButtonGroup>
           </Grid>
         </Grid>
-      )} */}
+      )}
     </Grid>
   );
 };

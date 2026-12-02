@@ -1,4 +1,4 @@
-import { ArrowBack, Publish } from '@mui/icons-material';
+import { ArrowBack } from '@mui/icons-material';
 import LoadingButton from '@mui/lab/LoadingButton';
 import { CircularProgress, Grid, Link, Typography } from '@mui/material';
 import React from 'react';
@@ -8,7 +8,9 @@ import {
   DOICreator,
   DOIIdentifierType,
   DataciteMetadata,
+  MicroFrontendId,
 } from '../app.types';
+import { ResetPluginScrollType } from '../state/actions/actions.types';
 
 type DOIMetadataConfirmationProps = {
   draftMetadata: DataciteMetadata | undefined;
@@ -16,6 +18,7 @@ type DOIMetadataConfirmationProps = {
   publishLoading: boolean;
   onConfirmClick: () => void;
   onBackClick: () => void;
+  doiHandleUrl: string;
 };
 
 const CreatorsAndContributorsMetadata: React.FC<{
@@ -64,7 +67,10 @@ const CreatorsAndContributorsMetadata: React.FC<{
                     <Typography>
                       {nameIdentifier.nameIdentifierScheme}:{' '}
                       {nameIdentifier.nameIdentifier.startsWith('http') ? (
-                        <Link href={nameIdentifier.nameIdentifier}>
+                        <Link
+                          href={nameIdentifier.nameIdentifier}
+                          target="_blank"
+                        >
                           {nameIdentifier.nameIdentifier}
                         </Link>
                       ) : (
@@ -85,8 +91,24 @@ const CreatorsAndContributorsMetadata: React.FC<{
 const DOIMetadataConfirmation: React.FC<DOIMetadataConfirmationProps> = (
   props
 ) => {
-  const { draftMetadata: metadata, onConfirmClick, onBackClick } = props;
+  const {
+    draftMetadata: metadata,
+    onConfirmClick,
+    onBackClick,
+    doiHandleUrl,
+  } = props;
   const [t] = useTranslation();
+
+  React.useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    document.dispatchEvent(
+      new CustomEvent(MicroFrontendId, {
+        detail: {
+          type: ResetPluginScrollType,
+        },
+      })
+    );
+  }, []);
 
   if (typeof metadata === 'undefined') return <CircularProgress />;
 
@@ -137,7 +159,9 @@ const DOIMetadataConfirmation: React.FC<DOIMetadataConfirmationProps> = (
                   <Grid item>
                     <Typography>
                       {t('DOIGenerationForm.subject_schemeUri')}:{' '}
-                      <Link href={subject.schemeUri}>{subject.schemeUri}</Link>
+                      <Link href={subject.schemeUri} target="_blank">
+                        {subject.schemeUri}
+                      </Link>
                     </Typography>
                   </Grid>
                 )}
@@ -145,7 +169,9 @@ const DOIMetadataConfirmation: React.FC<DOIMetadataConfirmationProps> = (
                   <Grid item>
                     <Typography>
                       {t('DOIGenerationForm.subject_valueUri')}:{' '}
-                      <Link href={subject.valueUri}>{subject.valueUri}</Link>
+                      <Link href={subject.valueUri} target="_blank">
+                        {subject.valueUri}
+                      </Link>
                     </Typography>
                   </Grid>
                 )}
@@ -178,11 +204,14 @@ const DOIMetadataConfirmation: React.FC<DOIMetadataConfirmationProps> = (
                     <Typography>
                       {t('DOIGenerationForm.related_identifier_identifier')}:{' '}
                       {relatedIdentifierType === DOIIdentifierType.DOI ? (
-                        <Link href={`https://doi.org/${relatedIdentifier}`}>
+                        <Link
+                          href={`${doiHandleUrl}/${relatedIdentifier}`}
+                          target="_blank"
+                        >
                           {relatedIdentifier}
                         </Link>
                       ) : relatedIdentifierType === DOIIdentifierType.URL ? (
-                        <Link href={relatedIdentifier}>
+                        <Link href={relatedIdentifier} target="_blank">
                           {relatedIdentifier}
                         </Link>
                       ) : (
@@ -257,7 +286,7 @@ const DOIMetadataConfirmation: React.FC<DOIMetadataConfirmationProps> = (
               <Grid item>
                 <Typography>
                   {t('DOIGenerationForm.publisherSchemeURI')}:{' '}
-                  <Link href={metadata.publisher.schemeUri}>
+                  <Link href={metadata.publisher.schemeUri} target="_blank">
                     {metadata.publisher.schemeUri}
                   </Link>
                 </Typography>
@@ -345,7 +374,9 @@ const DOIMetadataConfirmation: React.FC<DOIMetadataConfirmationProps> = (
                     <Grid item>
                       <Typography>
                         {t('DOIGenerationForm.rightsURI')}:{' '}
-                        <Link href={rightsUri}>{rightsUri}</Link>
+                        <Link href={rightsUri} target="_blank">
+                          {rightsUri}
+                        </Link>
                       </Typography>
                     </Grid>
                   )}
@@ -369,7 +400,9 @@ const DOIMetadataConfirmation: React.FC<DOIMetadataConfirmationProps> = (
                     <Grid item>
                       <Typography>
                         {t('DOIGenerationForm.rightsSchemeURI')}:{' '}
-                        <Link href={schemeUri}>{schemeUri}</Link>
+                        <Link href={schemeUri} target="_blank">
+                          {schemeUri}
+                        </Link>
                       </Typography>
                     </Grid>
                   )}
@@ -439,7 +472,9 @@ const DOIMetadataConfirmation: React.FC<DOIMetadataConfirmationProps> = (
                   <Grid item>
                     <Typography>
                       {t('DOIGenerationForm.funderSchemeURI')}:{' '}
-                      <Link href={funder.schemeUri}>{funder.schemeUri}</Link>
+                      <Link href={funder.schemeUri} target="_blank">
+                        {funder.schemeUri}
+                      </Link>
                     </Typography>
                   </Grid>
                 )}
@@ -447,7 +482,9 @@ const DOIMetadataConfirmation: React.FC<DOIMetadataConfirmationProps> = (
                   <Grid item>
                     <Typography>
                       {t('DOIGenerationForm.awardURI')}:{' '}
-                      <Link href={funder.awardUri}>{funder.awardUri}</Link>
+                      <Link href={funder.awardUri} target="_blank">
+                        {funder.awardUri}
+                      </Link>
                     </Typography>
                   </Grid>
                 )}
@@ -468,10 +505,14 @@ const DOIMetadataConfirmation: React.FC<DOIMetadataConfirmationProps> = (
           })}
         </Grid>
       </Grid>
-      <Grid container spacing={2} justifyContent="center">
-        <Grid item>
+      <Grid
+        container
+        justifyContent="space-between"
+        sx={{ position: 'sticky', bottom: '8px' }}
+      >
+        <Grid item sx={{ bgcolor: 'background.default' }}>
           <LoadingButton
-            variant="contained"
+            variant="outlined"
             onClick={onBackClick}
             startIcon={<ArrowBack />}
             loadingPosition="start"
@@ -485,7 +526,6 @@ const DOIMetadataConfirmation: React.FC<DOIMetadataConfirmationProps> = (
           <LoadingButton
             variant="contained"
             onClick={onConfirmClick}
-            startIcon={<Publish />}
             loadingPosition="start"
             loading={props.publishLoading}
             disabled={props.deleteLoading}

@@ -1,18 +1,23 @@
 {
   "facilityName": "Generic",
   "facilityImageURL": "",
+  "landingPageLogo": "STFC",
   "features": {
     "disableAnonDownload": false,
-    "disableSelectAll": false
+    "disableSelectAll": false,
+    "disableContributors": false
   },
   "idsUrl": "example.ids.url",
   "apiUrl": "example.api.url",
   "downloadApiUrl": "example.download.api.url",
   "doiMinterUrl": null,
   "dataCiteUrl": null,
+  "rorApiUrl": "https://api.ror.org/v2/organizations",
+  "doiHandleUrl": "https://doi.org",
   "bioportalUrl": "/bioportal",
   "anonUserName": "anon/anon",
   "PIRole": "PI",
+  "localContactRole": "local_contact|DataCollector",
   "helpSteps": [
     {
       "target": "#plugin-link--browse-investigation",
@@ -129,6 +134,13 @@
       "section": "Redirect",
       "link": "/redirect",
       "displayName": "Redirect",
+      "order": 0,
+      "hideFromMenu": true
+    },
+    {
+      "section": "Browse",
+      "link": "/instrument",
+      "displayName": "Instrument Landing Pages",
       "order": 0,
       "hideFromMenu": true
     },

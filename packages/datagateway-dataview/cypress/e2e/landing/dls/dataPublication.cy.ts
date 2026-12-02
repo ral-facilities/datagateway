@@ -13,7 +13,7 @@ describe('DLS - User Generated Data Publication Landing', () => {
 
   before(() => {
     cy.login({ username: 'root', password: 'pw', mechanism: 'simple' });
-    cy.seedSessionDataPublication(false).as('sessionDataPublication');
+    cy.seedSessionDataPublication().as('sessionDataPublication');
     cy.dumpAliases(store);
   });
 
@@ -97,10 +97,6 @@ describe('DLS - User Generated Data Publication Landing', () => {
     cy.contains('Datafiles').click();
     cy.get('[aria-rowcount="2"]').should('exist');
     cy.contains('Location').should('be.visible');
-
-    cy.contains('Investigations').click();
-    cy.contains('Visit ID').should('be.visible');
-    cy.get('[aria-rowcount="0"]').should('exist');
   });
 
   it('should be able to click a DOI & it renders the correct webpage ', () => {
@@ -108,7 +104,7 @@ describe('DLS - User Generated Data Publication Landing', () => {
       cy.contains('a', dp.body.concept.attributes.doi).should(
         'have.attr',
         'href',
-        `https://doi.org/${dp.body.concept.attributes.doi}`
+        `${Cypress.expose('doiHandleUrl')}/${dp.body.concept.attributes.doi}`
       );
     });
   });
@@ -140,11 +136,16 @@ describe('DLS - User Generated Data Publication Landing', () => {
     cy.contains('Username').parent().find('input').type('Michael222');
     cy.contains('button', 'Add Creator').click();
 
-    // DOI from https://support.datacite.org/docs/testing-guide
+    // related identifiers should not be expanded at first
+    cy.contains('Identifier (e.g. DOI, URL)').should('not.be.visible');
+    // expand panel
+    cy.contains('Related Identifiers').click();
+    cy.contains('Identifier (e.g. DOI, URL)').should('be.visible');
+    // DOI from https://support.datacite.org/docs/api-get-doi
     cy.contains('Identifier (e.g. DOI, URL)')
       .parent()
       .find('input')
-      .type('10.17596/w76y-4s92');
+      .type('10.14454/qdd3-ps68');
     cy.contains('button', 'Add DOI').click();
     cy.contains('label', 'Resource Type').parent().click();
     cy.contains('Journal').click();
@@ -174,6 +175,10 @@ describe('DLS - User Generated Data Publication Landing', () => {
     // add a subject
     cy.findByRole('combobox', { name: 'Subjects' }).type('subject1{enter}');
 
+    // add a sample
+    cy.findByRole('combobox', { name: 'Samples' }).type('sample1');
+    cy.findByRole('button', { name: 'Add sample' }).click();
+
     // add a technique
     cy.findByRole('button', { name: 'Add technique' }).click();
     cy.findByRole('combobox', { name: 'Select technique' }).type('x-ray');
@@ -183,6 +188,9 @@ describe('DLS - User Generated Data Publication Landing', () => {
     }).click();
     cy.findByRole('cell', { name: 'borrmann effect', timeout: 10_000 }).click();
     cy.findByRole('button', { name: 'Confirm' }).click();
+
+    // add a funder
+    cy.findByRole('combobox', { name: 'Funders' }).type('Inno{enter}');
 
     // edit content
     cy.contains('Datafiles').click();
@@ -196,7 +204,7 @@ describe('DLS - User Generated Data Publication Landing', () => {
 
     cy.contains('Done').click();
 
-    cy.contains('button', 'Generate DOI').click();
+    cy.contains('button', 'Review DOI metadata').click();
 
     cy.contains('Please review the metadata', { timeout: 10000 }).should(
       'exist'
@@ -209,7 +217,7 @@ describe('DLS - User Generated Data Publication Landing', () => {
       'Value URI: http://purl.org/pan-science/PaNET/PaNET01325'
     ).should('exist');
 
-    cy.contains('div', 'Identifier: 10.17596/w76y-4s92')
+    cy.contains('div', 'Identifier: 10.14454/qdd3-ps68')
       .as('relatedDOI')
       .should('exist');
     cy.get('@relatedDOI')
@@ -221,6 +229,8 @@ describe('DLS - User Generated Data Publication Landing', () => {
       .contains('Resource Type: Journal')
       .should('exist');
     cy.get('@relatedDOI').parent().contains('Type: DOI').should('exist');
+
+    cy.contains('Funder name: Innovate UK').should('be.visible');
 
     cy.contains('button', 'Generate DOI').click();
 
@@ -234,6 +244,8 @@ describe('DLS - User Generated Data Publication Landing', () => {
     cy.contains('Randy Beasley').should('be.visible');
     cy.contains('a', 'borrmann effect').should('be.visible');
     cy.contains('subject1').should('be.visible');
+    cy.contains('sample1').should('be.visible');
+    cy.contains('Innovate UK').should('be.visible');
 
     cy.get('[data-testid="landing-dataPublication-pid-link"]')
       .first()
@@ -281,7 +293,7 @@ describe('DLS - User Generated Data Publication Landing', () => {
     cy.get('[aria-label="Download Data Publication"]').click();
 
     cy.get('[aria-label="Download confirmation dialog"]').should('exist');
-    cy.contains('Download Size: 90.11 MB').should('be.visible');
+    cy.contains('Download Size: 1.71 GB').should('be.visible');
     // set transport
     cy.get('#confirm-access-method').select('HTTPS');
 
@@ -327,14 +339,14 @@ describe('DLS - User Generated Data Publication Landing', () => {
       )
         .first()
         .contains(
-          `STFC ISIS Neutron and Muon Source, https://doi.org/${response.body.version.attributes.doi}`
+          `STFC ISIS Neutron and Muon Source, ${Cypress.expose('doiHandleUrl')}/${response.body.version.attributes.doi}`
         );
       cy.get(
         '[data-testid="Concept-Data-Citation-citation-formatter-citation"]'
       )
         .last()
         .contains(
-          `STFC ISIS Neutron and Muon Source, https://doi.org/${response.body.concept.attributes.doi}`
+          `STFC ISIS Neutron and Muon Source, ${Cypress.expose('doiHandleUrl')}/${response.body.concept.attributes.doi}`
         );
     });
 
@@ -392,14 +404,14 @@ describe('DLS - User Generated Data Publication Landing', () => {
       )
         .first()
         .contains(
-          `STFC ISIS Neutron and Muon Source, https://doi.org/${response.body.version.attributes.doi}`
+          `STFC ISIS Neutron and Muon Source, ${Cypress.expose('doiHandleUrl')}/${response.body.version.attributes.doi}`
         );
       cy.get(
         '[data-testid="Concept-Data-Citation-citation-formatter-citation"]'
       )
         .last()
         .contains(
-          `STFC ISIS Neutron and Muon Source, https://doi.org/${response.body.concept.attributes.doi}`
+          `STFC ISIS Neutron and Muon Source, ${Cypress.expose('doiHandleUrl')}/${response.body.concept.attributes.doi}`
         );
     });
 
@@ -432,7 +444,9 @@ describe('DLS - Session Data Publication Landing', () => {
       password: 'pw',
       mechanism: 'simple',
     });
-    cy.seedSessionDataPublication(true).as('sessionDataPublication');
+    cy.seedSessionDataPublication({ recreateSessionDPIfExists: true }).as(
+      'sessionDataPublication'
+    );
     cy.login(
       {
         username: 'Chris481',
@@ -479,7 +493,7 @@ describe('DLS - Session Data Publication Landing', () => {
       cy.contains('a', dp.body.attributes.doi).should(
         'have.attr',
         'href',
-        `https://doi.org/${dp.body.attributes.doi}`
+        `${Cypress.expose('doiHandleUrl')}/${dp.body.attributes.doi}`
       );
     });
   });

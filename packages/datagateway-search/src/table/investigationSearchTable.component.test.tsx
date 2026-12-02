@@ -81,7 +81,7 @@ describe('Investigation Search Table component', () => {
       return Promise.resolve({ data: { cartItems } });
     }
 
-    if (/.*\/user\/queue\/allowed$/.test(url)) {
+    if (/.*\/user\/queue\/.*\/allowed$/.test(url)) {
       // fetchDownloadCart
       return Promise.resolve({ data: { cartItems } });
     }
@@ -297,7 +297,7 @@ describe('Investigation Search Table component', () => {
 
     await user.click(accordion);
 
-    const filterPanel = await screen.getByLabelText(
+    const filterPanel = screen.getByLabelText(
       'facetDimensionLabel.Investigation.type.name filter panel'
     );
 
@@ -321,100 +321,6 @@ describe('Investigation Search Table component', () => {
       within(calibrationFilter).getByText('calibration')
     ).toBeInTheDocument();
     expect(within(calibrationFilter).getByText('20')).toBeInTheDocument();
-
-    const row = rows[0];
-
-    // each cell in the row should contain the correct value
-    expect(
-      within(
-        findCellInRow(row, {
-          columnIndex: await findColumnIndexByName('investigations.title'),
-        })
-      ).getByText('Test title 1')
-    ).toBeInTheDocument();
-    expect(
-      within(
-        findCellInRow(row, {
-          columnIndex: await findColumnIndexByName('investigations.visit_id'),
-        })
-      ).getByText('1')
-    ).toBeInTheDocument();
-
-    expect(
-      within(
-        findCellInRow(row, {
-          columnIndex: await findColumnIndexByName('investigations.name'),
-        })
-      ).getByText('Test name 1')
-    ).toBeInTheDocument();
-    expect(
-      within(
-        findCellInRow(row, {
-          columnIndex: await findColumnIndexByName('investigations.doi'),
-        })
-      ).getByRole('link', { name: 'doi 1' })
-    ).toHaveAttribute('href', 'https://doi.org/doi 1');
-    expect(
-      within(
-        findCellInRow(row, {
-          columnIndex: await findColumnIndexByName('investigations.size'),
-        })
-      ).getByText('1 B')
-    ).toBeInTheDocument();
-    expect(
-      within(
-        findCellInRow(row, {
-          columnIndex: await findColumnIndexByName('investigations.instrument'),
-        })
-      ).getByText('LARMOR')
-    ).toBeInTheDocument();
-    expect(
-      within(
-        findCellInRow(row, {
-          columnIndex: await findColumnIndexByName('investigations.start_date'),
-        })
-      ).getByText('10/06/2019')
-    ).toBeInTheDocument();
-    expect(
-      within(
-        findCellInRow(row, {
-          columnIndex: await findColumnIndexByName('investigations.end_date'),
-        })
-      ).getByText('11/06/2019')
-    ).toBeInTheDocument();
-  });
-
-  it('displays investigation size for isis', async () => {
-    renderComponent('isis');
-
-    // check that column headers are shown correctly.
-    expect(
-      await findColumnHeaderByName('investigations.title')
-    ).toBeInTheDocument();
-    expect(
-      await findColumnHeaderByName('investigations.visit_id')
-    ).toBeInTheDocument();
-    expect(
-      await findColumnHeaderByName('investigations.name')
-    ).toBeInTheDocument();
-    expect(
-      await findColumnHeaderByName('investigations.doi')
-    ).toBeInTheDocument();
-    expect(
-      await findColumnHeaderByName('investigations.size')
-    ).toBeInTheDocument();
-    expect(
-      await findColumnHeaderByName('investigations.instrument')
-    ).toBeInTheDocument();
-    expect(
-      await findColumnHeaderByName('investigations.start_date')
-    ).toBeInTheDocument();
-    expect(
-      await findColumnHeaderByName('investigations.end_date')
-    ).toBeInTheDocument();
-
-    const rows = await findAllRows();
-    expect(rows).toHaveLength(1);
 
     const row = rows[0];
 
@@ -922,13 +828,11 @@ describe('Investigation Search Table component', () => {
 
     renderComponent('isis');
 
-    await waitFor(async () => {
-      // the title should not be rendered as a link...
-      expect(screen.queryByRole('link', { name: 'Test title 1' })).toBeNull();
-      // ...but it should still be rendered as a normal text
-      expect(screen.getByText('Test title 1')).toBeInTheDocument();
-      expect(await screen.findByText('1 B')).toBeInTheDocument();
-    });
+    // title should be rendered as normal text
+    expect(await screen.findByText('Test title 1')).toBeInTheDocument();
+    // not a link
+    expect(screen.queryByRole('link', { name: 'Test title 1' })).toBeNull();
+    expect(await screen.findByText('1 B')).toBeInTheDocument();
   });
 
   it('does not render ISIS link when facilityCycleId cannot be found', async () => {
@@ -936,12 +840,10 @@ describe('Investigation Search Table component', () => {
 
     renderComponent('isis');
 
-    await waitFor(async () => {
-      // the title should not be rendered as a link...
-      expect(screen.queryByRole('link', { name: 'Test title 1' })).toBeNull();
-      // ...but it should still be rendered as a normal text
-      expect(screen.getByText('Test title 1')).toBeInTheDocument();
-      expect(await screen.findByText('1 B')).toBeInTheDocument();
-    });
+    // title should be rendered as normal text
+    expect(await screen.findByText('Test title 1')).toBeInTheDocument();
+    // not a link
+    expect(screen.queryByRole('link', { name: 'Test title 1' })).toBeNull();
+    expect(await screen.findByText('1 B')).toBeInTheDocument();
   });
 });

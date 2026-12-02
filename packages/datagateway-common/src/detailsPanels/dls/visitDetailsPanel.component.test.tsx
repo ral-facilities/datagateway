@@ -74,7 +74,7 @@ describe('Visit details panel component', () => {
 
       if (/.*\/user\/getSize/.test(url)) return Promise.resolve({ data: 64 });
 
-      if (/.*\/queue\/allowed/.test(url))
+      if (/.*\/queue\/.*\/allowed/.test(url))
         return Promise.resolve({ data: true });
 
       if (/.*\/downloadType\/status$/.test(url)) {
@@ -115,6 +115,15 @@ describe('Visit details panel component', () => {
       {
         id: 4,
         role: 'Investigator',
+        user: {
+          id: 5,
+          name: 'Louise',
+          fullName: 'Louise Davies',
+        },
+      },
+      {
+        id: 6,
+        role: 'Local Contact',
         user: {
           id: 5,
           name: 'Louise',
