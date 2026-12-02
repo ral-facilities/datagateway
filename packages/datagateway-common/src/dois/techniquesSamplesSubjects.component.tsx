@@ -27,6 +27,7 @@ import {
   useSearchPANETTechniques,
 } from '../api/dois';
 import { BioPortalTerm } from '../app.types';
+import { StyledTooltip } from '../arrowtooltip.component';
 import DialogContent from '../dialogContent.component';
 import DialogTitle from '../dialogTitle.component';
 
@@ -352,57 +353,89 @@ const TechniquesSamplesSubjects: React.FC<{
         </Grid>
         <Grid container item spacing={1} direction="row">
           <Grid container item xs={12} alignItems="center" spacing={1}>
+            <Grid item xs="auto">
+              <StyledTooltip
+                title={t('DOIGenerationForm.add_technique_tooltip', {
+                  defaultValue: undefined,
+                })}
+                describeChild
+              >
+                <Button
+                  variant="contained"
+                  onClick={() => setIsTechniqueDialogOpen(true)}
+                  disabled={disabled}
+                >
+                  {t('DOIGenerationForm.add_technique')}
+                </Button>
+              </StyledTooltip>
+              <TechniqueDialog
+                open={isTechniqueDialogOpen}
+                changeOpen={setIsTechniqueDialogOpen}
+                addNewTechnique={(technique: BioPortalTerm) => {
+                  if (!techniques.includes(technique)) {
+                    setTechniques((existingTechniques) => [
+                      ...existingTechniques,
+                      technique,
+                    ]);
+                  }
+                }}
+                bioportalUrl={bioportalUrl}
+              />
+            </Grid>
             <Grid item xs>
               <Autocomplete
                 multiple
                 options={[]}
                 value={techniques}
                 onChange={(_event, value) => setTechniques(value)}
+                aria-hidden={techniques.length === 0 ? 'true' : undefined}
                 renderInput={(params) => (
                   <TextField
                     {...params}
-                    label={t('DOIGenerationForm.techniques')}
+                    label={
+                      techniques.length > 0
+                        ? t('DOIGenerationForm.techniques')
+                        : ''
+                    }
                     color="secondary"
+                    variant="outlined"
+                    FormHelperTextProps={{
+                      sx: {
+                        position: 'absolute',
+                        top: 16,
+                      },
+                    }}
                     InputProps={{
                       ...params.InputProps,
                       sx: {
                         cursor: 'default',
-                        backgroundColor: 'background.default',
+                        backgroundColor: (theme) =>
+                          theme.palette.mode === 'dark'
+                            ? theme.palette.grey[800]
+                            : theme.palette.grey[100],
+                        '& .MuiOutlinedInput-notchedOutline': {
+                          borderColor: 'rgba(0, 0, 0, 0) !important',
+                        },
                       },
                     }}
                     inputProps={{
                       ...params.inputProps,
                       readOnly: true,
+                      tabIndex: techniques.length === 0 ? -1 : undefined,
                       sx: { caretColor: 'transparent', cursor: 'default' },
                     }}
                     required={true}
                     error={techniqueError}
+                    helperText={
+                      techniqueError &&
+                      t('DOIGenerationForm.no_technique_error')
+                    }
                   />
                 )}
                 getOptionLabel={getTechniqueDisplayName}
                 forcePopupIcon={false}
                 open={false}
                 disabled={disabled}
-              />
-            </Grid>
-            <Grid item xs="auto">
-              <Button
-                variant="contained"
-                onClick={() => setIsTechniqueDialogOpen(true)}
-                disabled={disabled}
-              >
-                {t('DOIGenerationForm.add_technique')}
-              </Button>
-              <TechniqueDialog
-                open={isTechniqueDialogOpen}
-                changeOpen={setIsTechniqueDialogOpen}
-                addNewTechnique={(technique: BioPortalTerm) => {
-                  setTechniques((existingTechniques) => [
-                    ...existingTechniques,
-                    technique,
-                  ]);
-                }}
-                bioportalUrl={bioportalUrl}
               />
             </Grid>
           </Grid>
@@ -450,18 +483,28 @@ const TechniquesSamplesSubjects: React.FC<{
               />
             </Grid>
             <Grid item xs="auto">
-              <Button
-                variant="contained"
-                onClick={() => {
-                  if (samplesString.length > 0) {
-                    setSamples([...samples, samplesString]);
-                    setSamplesString('');
-                  }
-                }}
-                disabled={disabled}
+              <StyledTooltip
+                title={t('DOIGenerationForm.add_sample_tooltip', {
+                  defaultValue: undefined,
+                })}
+                describeChild
               >
-                {t('DOIGenerationForm.add_sample')}
-              </Button>
+                <Button
+                  variant="contained"
+                  onClick={() => {
+                    if (
+                      samplesString.length > 0 &&
+                      !samples.includes(samplesString)
+                    ) {
+                      setSamples([...samples, samplesString]);
+                      setSamplesString('');
+                    }
+                  }}
+                  disabled={disabled}
+                >
+                  {t('DOIGenerationForm.add_sample')}
+                </Button>
+              </StyledTooltip>
             </Grid>
           </Grid>
           <Grid container item xs={12} alignItems="center" spacing={1}>
@@ -508,21 +551,29 @@ const TechniquesSamplesSubjects: React.FC<{
               />
             </Grid>
             <Grid item xs="auto">
-              <Button
-                variant="contained"
-                onClick={() => {
-                  if (
-                    subjectsString.length > 0 &&
-                    !subjectsString.startsWith('sample:')
-                  ) {
-                    setSubjects([...subjects, subjectsString]);
-                    setSubjectsString('');
-                  }
-                }}
-                disabled={disabled}
+              <StyledTooltip
+                title={t('DOIGenerationForm.add_subject_tooltip', {
+                  defaultValue: undefined,
+                })}
+                describeChild
               >
-                {t('DOIGenerationForm.add_subject')}
-              </Button>
+                <Button
+                  variant="contained"
+                  onClick={() => {
+                    if (
+                      subjectsString.length > 0 &&
+                      !subjectsString.startsWith('sample:') &&
+                      !subjects.includes(subjectsString)
+                    ) {
+                      setSubjects([...subjects, subjectsString]);
+                      setSubjectsString('');
+                    }
+                  }}
+                  disabled={disabled}
+                >
+                  {t('DOIGenerationForm.add_subject')}
+                </Button>
+              </StyledTooltip>
             </Grid>
           </Grid>
         </Grid>

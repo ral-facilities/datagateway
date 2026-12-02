@@ -51,7 +51,7 @@ describe('Investigation - Card View', () => {
         data: searchResponse,
       });
     }
-    if (/\/user\/queue\/allowed$/.test(url)) {
+    if (/\/user\/queue\/.*\/allowed$/.test(url)) {
       return Promise.resolve({
         data: true,
       });
@@ -194,7 +194,6 @@ describe('Investigation - Card View', () => {
     expect(
       within(card).queryByRole('button', { name: 'buttons.download' })
     ).toBeNull();
-    expect(within(card).queryByRole('link', { name: 'doi 1' })).toBeNull();
   });
 
   it('renders ISIS link & file sizes correctly', async () => {

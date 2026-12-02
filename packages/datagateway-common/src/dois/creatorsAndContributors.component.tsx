@@ -23,6 +23,7 @@ import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useCheckUser } from '../api/dois';
 import { ContributorType, User } from '../app.types';
+import { StyledTooltip } from '../arrowtooltip.component';
 import { readSciGatewayToken } from '../parseTokens';
 
 export type ContributorUser = User & {
@@ -61,6 +62,7 @@ type CreatorsAndContributorsProps = {
   localContactRole: string;
   disabled: boolean;
   showErrors: boolean;
+  disableContributors: boolean;
 };
 
 const CreatorsAndContributors: React.FC<CreatorsAndContributorsProps> = (
@@ -73,6 +75,7 @@ const CreatorsAndContributors: React.FC<CreatorsAndContributorsProps> = (
     localContactRole,
     disabled,
     showErrors,
+    disableContributors,
   } = props;
   const [t] = useTranslation();
   const [username, setUsername] = React.useState('');
@@ -159,30 +162,15 @@ const CreatorsAndContributors: React.FC<CreatorsAndContributorsProps> = (
             </Tooltip>
           </Grid>
         </Grid>
-        <Grid
-          container
-          item
-          spacing={1}
-          alignItems="center"
-          sx={{
-            marginBottom: usernameError.length > 0 ? 2 : 0,
-          }}
-        >
+        <Grid container item spacing={1} alignItems="center">
           <Grid item xs>
             <TextField
               label={t('DOIGenerationForm.username')}
               required
               fullWidth
-              error={usernameError.length > 0}
-              helperText={usernameError.length > 0 ? usernameError : ''}
+              error={usernameError !== ''}
+              helperText={usernameError}
               color="secondary"
-              sx={{
-                // this CSS makes it so that the helperText doesn't mess with the button alignment
-                '& .MuiFormHelperText-root': {
-                  position: 'absolute',
-                  bottom: '-1.5rem',
-                },
-              }}
               InputProps={{
                 sx: {
                   backgroundColor: 'background.default',
@@ -196,25 +184,48 @@ const CreatorsAndContributors: React.FC<CreatorsAndContributorsProps> = (
               disabled={disabled}
             />
           </Grid>
-          <Grid container item spacing={1} xs="auto">
+          <Grid
+            container
+            item
+            spacing={1}
+            xs="auto"
+            alignSelf="start"
+            mt={0.25}
+          >
             <Grid item>
-              <Button
-                variant="contained"
-                onClick={handleAddCreatorOrContributorClick(true)}
-                disabled={selectedUsers.length === 0 || disabled}
+              <StyledTooltip
+                title={t('DOIGenerationForm.add_creator_tooltip', {
+                  defaultValue: undefined,
+                })}
+                describeChild
               >
-                {t('DOIGenerationForm.add_creator')}
-              </Button>
+                <Button
+                  variant="contained"
+                  onClick={handleAddCreatorOrContributorClick(true)}
+                  disabled={selectedUsers.length === 0 || disabled}
+                >
+                  {t('DOIGenerationForm.add_creator')}
+                </Button>
+              </StyledTooltip>
             </Grid>
-            <Grid item>
-              <Button
-                variant="contained"
-                onClick={handleAddCreatorOrContributorClick(false)}
-                disabled={selectedUsers.length === 0 || disabled}
-              >
-                {t('DOIGenerationForm.add_contributor')}
-              </Button>
-            </Grid>
+            {disableContributors !== true && (
+              <Grid item>
+                <StyledTooltip
+                  title={t('DOIGenerationForm.add_contributor_tooltip', {
+                    defaultValue: undefined,
+                  })}
+                  describeChild
+                >
+                  <Button
+                    variant="contained"
+                    onClick={handleAddCreatorOrContributorClick(false)}
+                    disabled={selectedUsers.length === 0 || disabled}
+                  >
+                    {t('DOIGenerationForm.add_contributor')}
+                  </Button>
+                </StyledTooltip>
+              </Grid>
+            )}
           </Grid>
         </Grid>
         <Grid item>
@@ -232,7 +243,9 @@ const CreatorsAndContributors: React.FC<CreatorsAndContributorsProps> = (
                   {t('DOIGenerationForm.creator_affiliation')}
                 </TableCell>
                 <TableCell>{t('DOIGenerationForm.creator_email')}</TableCell>
-                <TableCell>{t('DOIGenerationForm.creator_type')}</TableCell>
+                {disableContributors !== true && (
+                  <TableCell>{t('DOIGenerationForm.creator_type')}</TableCell>
+                )}
                 <TableCell>{t('DOIGenerationForm.creator_action')}</TableCell>
               </TableRow>
             </TableHead>
@@ -256,61 +269,63 @@ const CreatorsAndContributors: React.FC<CreatorsAndContributorsProps> = (
                     </TableCell>
                     <TableCell>{user?.affiliation}</TableCell>
                     <TableCell>{user?.email}</TableCell>
-                    <TableCell>
-                      {user.contributor_type === ContributorType.Creator ? (
-                        user.contributor_type
-                      ) : (
-                        <FormControl
-                          fullWidth
-                          size="small"
-                          required
-                          sx={{ minWidth: 180 }}
-                          disabled={disabled}
-                          error={showErrors && user.contributor_type === ''}
-                        >
-                          <InputLabel
-                            id={`${user.id}-contributor-type-select-label`}
+                    {disableContributors !== true && (
+                      <TableCell>
+                        {user.contributor_type === ContributorType.Creator ? (
+                          user.contributor_type
+                        ) : (
+                          <FormControl
+                            fullWidth
+                            size="small"
+                            required
+                            sx={{ minWidth: 180 }}
+                            disabled={disabled}
+                            error={showErrors && user.contributor_type === ''}
                           >
-                            {t('DOIGenerationForm.creator_type')}
-                          </InputLabel>
-                          <Select
-                            labelId={`${user.id}-contributor-type-select-label`}
-                            value={user.contributor_type}
-                            label={t('DOIGenerationForm.creator_type')}
-                            onChange={(event) => {
-                              changeSelectedUsers((selectedUsers) => {
-                                return selectedUsers.map((u) => {
-                                  if (u.id === user.id) {
-                                    return {
-                                      ...u,
-                                      contributor_type: event.target.value as
-                                        | ContributorType
-                                        | '',
-                                    };
-                                  } else {
-                                    return u;
-                                  }
+                            <InputLabel
+                              id={`${user.id}-contributor-type-select-label`}
+                            >
+                              {t('DOIGenerationForm.creator_type')}
+                            </InputLabel>
+                            <Select
+                              labelId={`${user.id}-contributor-type-select-label`}
+                              value={user.contributor_type}
+                              label={t('DOIGenerationForm.creator_type')}
+                              onChange={(event) => {
+                                changeSelectedUsers((selectedUsers) => {
+                                  return selectedUsers.map((u) => {
+                                    if (u.id === user.id) {
+                                      return {
+                                        ...u,
+                                        contributor_type: event.target.value as
+                                          | ContributorType
+                                          | '',
+                                      };
+                                    } else {
+                                      return u;
+                                    }
+                                  });
                                 });
-                              });
-                            }}
-                          >
-                            {Object.values(ContributorType)
-                              .filter(
-                                (value) =>
-                                  value !== ContributorType.Creator &&
-                                  !new RegExp(localContactRole).test(value)
-                              )
-                              .map((type) => {
-                                return (
-                                  <MenuItem key={type} value={type}>
-                                    {type}
-                                  </MenuItem>
-                                );
-                              })}
-                          </Select>
-                        </FormControl>
-                      )}
-                    </TableCell>
+                              }}
+                            >
+                              {Object.values(ContributorType)
+                                .filter(
+                                  (value) =>
+                                    value !== ContributorType.Creator &&
+                                    !new RegExp(localContactRole).test(value)
+                                )
+                                .map((type) => {
+                                  return (
+                                    <MenuItem key={type} value={type}>
+                                      {type}
+                                    </MenuItem>
+                                  );
+                                })}
+                            </Select>
+                          </FormControl>
+                        )}
+                      </TableCell>
+                    )}
                     <TableCell>
                       <Button
                         size="small"
