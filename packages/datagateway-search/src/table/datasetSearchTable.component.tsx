@@ -155,10 +155,10 @@ const DatasetSearchTable: React.FC<DatasetTableProps> = ({ hierarchy }) => {
 
   const [t] = useTranslation();
 
-  const { data: cartItems, isLoading: cartLoading } = useCart();
-  const { mutate: addToCart, isLoading: addToCartLoading } =
+  const { data: cartItems, isPending: cartLoading } = useCart();
+  const { mutate: addToCart, isPending: addToCartLoading } =
     useAddToCart('dataset');
-  const { mutate: removeFromCart, isLoading: removeFromCartLoading } =
+  const { mutate: removeFromCart, isPending: removeFromCartLoading } =
     useRemoveFromCart('dataset');
 
   const {

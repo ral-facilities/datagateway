@@ -55,7 +55,7 @@ const DLSDatasetsCardView = (props: DLSDatasetsCVProps): React.ReactElement => {
     setIsMounted(true);
   }, []);
 
-  const { data: totalDataCount, isLoading: countLoading } = useDatasetCount([
+  const { data: totalDataCount, isPending: countLoading } = useDatasetCount([
     {
       filterType: 'where',
       filterValue: JSON.stringify({
@@ -63,7 +63,7 @@ const DLSDatasetsCardView = (props: DLSDatasetsCVProps): React.ReactElement => {
       }),
     },
   ]);
-  const { data, isLoading: dataLoading } = useDatasetsPaginated(
+  const { data, isPending: dataLoading } = useDatasetsPaginated(
     [
       {
         filterType: 'where',

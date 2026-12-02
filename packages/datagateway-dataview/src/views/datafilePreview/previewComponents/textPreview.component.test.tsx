@@ -21,12 +21,6 @@ function renderComponent(store: Store): RenderResult {
           client={
             new QueryClient({
               defaultOptions: { queries: { retry: false } },
-              // silence react-query errors
-              logger: {
-                log: console.log,
-                warn: console.warn,
-                error: vi.fn(),
-              },
             })
           }
         >

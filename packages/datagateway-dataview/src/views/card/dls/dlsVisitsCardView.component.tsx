@@ -63,14 +63,14 @@ const DLSVisitsCardView = (props: DLSVisitsCVProps): React.ReactElement => {
     setIsMounted(true);
   }, []);
 
-  const { data: totalDataCount, isLoading: countLoading } =
+  const { data: totalDataCount, isPending: countLoading } =
     useInvestigationCount([
       {
         filterType: 'where',
         filterValue: JSON.stringify({ name: { eq: proposalName } }),
       },
     ]);
-  const { isLoading: dataLoading, data } = useInvestigationsPaginated(
+  const { isPending: dataLoading, data } = useInvestigationsPaginated(
     [
       {
         filterType: 'where',

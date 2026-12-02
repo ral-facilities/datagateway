@@ -146,10 +146,10 @@ const DatafileSearchTable: React.FC<DatafileSearchTableProps> = (props) => {
     );
   const [t] = useTranslation();
 
-  const { data: cartItems, isLoading: cartLoading } = useCart();
-  const { mutate: addToCart, isLoading: addToCartLoading } =
+  const { data: cartItems, isPending: cartLoading } = useCart();
+  const { mutate: addToCart, isPending: addToCartLoading } =
     useAddToCart('datafile');
-  const { mutate: removeFromCart, isLoading: removeFromCartLoading } =
+  const { mutate: removeFromCart, isPending: removeFromCartLoading } =
     useRemoveFromCart('datafile');
 
   useSearchResultCounter({

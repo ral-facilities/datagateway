@@ -73,11 +73,11 @@ describe('DLS Datasets - Card View', () => {
 
     vi.mocked(useDatasetCount, { partial: true }).mockReturnValue({
       data: 1,
-      isLoading: false,
+      isPending: false,
     });
     vi.mocked(useDatasetsPaginated, { partial: true }).mockReturnValue({
       data: cardData,
-      isLoading: false,
+      isPending: false,
     });
 
     axios.get = vi

@@ -83,7 +83,7 @@ const DatasetCardView: React.FC<DatasetCardViewProps> = (props) => {
     (state: StateType) => state.dgsearch.maxNumResults
   );
 
-  const { data, isLoading, isFetching, hasNextPage, fetchNextPage, refetch } =
+  const { data, isPending, isFetching, hasNextPage, fetchNextPage, refetch } =
     useLuceneSearchInfinite(
       'Dataset',
       {
@@ -491,8 +491,8 @@ const DatasetCardView: React.FC<DatasetCardViewProps> = (props) => {
                   onFilter={pushFilter}
                   onSort={handleSort}
                   onResultsChange={pushResults}
-                  loadedData={!isLoading}
-                  loadedCount={!isLoading}
+                  loadedData={!isPending}
+                  loadedCount={!isPending}
                   filters={{}}
                   sort={{}}
                   page={page}
