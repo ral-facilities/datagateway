@@ -800,7 +800,7 @@ describe('useCheckDOI', () => {
       wrapper: createReactQueryWrapper(),
     });
 
-    expect(result.current.status).toBe('loading');
+    expect(result.current.status).toBe('pending');
     expect(result.current.fetchStatus).toBe('idle');
     act(() => {
       result.current.refetch();
@@ -823,7 +823,7 @@ describe('useCheckDOI', () => {
       wrapper: createReactQueryWrapper(),
     });
 
-    expect(result.current.status).toBe('loading');
+    expect(result.current.status).toBe('pending');
     expect(result.current.fetchStatus).toBe('idle');
     act(() => {
       result.current.refetch();
@@ -846,7 +846,7 @@ describe('useCheckDOI', () => {
       wrapper: createReactQueryWrapper(),
     });
 
-    expect(result.current.status).toBe('loading');
+    expect(result.current.status).toBe('pending');
     expect(result.current.fetchStatus).toBe('idle');
     act(() => {
       result.current.refetch();
@@ -868,7 +868,7 @@ describe('useCheckDOI', () => {
       wrapper: createReactQueryWrapper(),
     });
 
-    expect(result.current.status).toBe('loading');
+    expect(result.current.status).toBe('pending');
     expect(result.current.fetchStatus).toBe('idle');
     act(() => {
       result.current.refetch();
@@ -895,7 +895,7 @@ describe('useCheckROR', () => {
       }
     );
 
-    expect(result.current.status).toBe('loading');
+    expect(result.current.status).toBe('pending');
     expect(result.current.fetchStatus).toBe('idle');
     act(() => {
       result.current.refetch();
@@ -923,7 +923,7 @@ describe('useCheckROR', () => {
       }
     );
 
-    expect(result.current.status).toBe('loading');
+    expect(result.current.status).toBe('pending');
     expect(result.current.fetchStatus).toBe('idle');
     act(() => {
       result.current.refetch();
@@ -949,7 +949,7 @@ describe('useCheckROR', () => {
       }
     );
 
-    expect(result.current.status).toBe('loading');
+    expect(result.current.status).toBe('pending');
     expect(result.current.fetchStatus).toBe('idle');
     act(() => {
       result.current.refetch();
