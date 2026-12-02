@@ -249,7 +249,7 @@ export const useDownloadOrRestoreDownload = () => {
       if (deleted) {
         context.client.setQueriesData<Download[]>(
           { queryKey: [QueryKeys.DOWNLOADS] },
-          (oldDownloads) =>
+          (oldDownloads: Download[]) =>
             oldDownloads &&
             oldDownloads.filter((download) => download.id !== downloadId)
         );
@@ -275,7 +275,8 @@ export const useDownloadOrRestoreDownload = () => {
         if (restoredDownload) {
           context.client.setQueriesData<Download[]>(
             { queryKey: [QueryKeys.DOWNLOADS] },
-            (downloads) => downloads && [...downloads, restoredDownload]
+            (downloads: Download[]) =>
+              downloads && [...downloads, restoredDownload]
           );
         }
       }
@@ -430,7 +431,7 @@ export const useAdminDownloadDeleted = () => {
         const updatedDownload = downloads[0];
         context.client.setQueriesData<InfiniteData<Download[]>>(
           { queryKey: [QueryKeys.ADMIN_DOWNLOADS], type: 'active' },
-          (oldData) =>
+          (oldData: InfiniteData<Download[]>) =>
             oldData && {
               ...oldData,
               pages: oldData.pages.map((page) =>
@@ -490,7 +491,7 @@ export const useAdminUpdateDownloadStatus = () => {
           queryKey: [QueryKeys.ADMIN_DOWNLOADS],
           type: 'active',
         },
-        (oldData) =>
+        (oldData: InfiniteData<Download[]>) =>
           oldData && {
             ...oldData,
             pages: oldData.pages.map((page) =>
