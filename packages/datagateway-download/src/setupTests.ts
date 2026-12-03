@@ -26,13 +26,6 @@ vi.stubGlobal(
   }))
 );
 
-function noOp(): void {
-  // required as work-around for jsdom environment not implementing window.URL.createObjectURL method
-}
-
-if (typeof window.URL.createObjectURL === 'undefined') {
-  Object.defineProperty(window.URL, 'createObjectURL', { value: noOp });
-}
 window.scrollTo = vi.fn();
 
 export const flushPromises = (): Promise<void> =>

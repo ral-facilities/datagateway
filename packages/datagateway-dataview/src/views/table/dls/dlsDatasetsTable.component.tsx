@@ -24,16 +24,20 @@ import {
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router';
 import { IndexRange, TableCellProps } from 'react-virtualized';
+import { checkProposalName } from '../../../page/idCheckFunctions';
+import WithIdCheck from '../../../page/withIdCheck';
 import { StateType } from '../../../state/app.types';
 
-interface DLSDatasetsTableProps {
+interface BaseDLSDatasetsTableProps {
   proposalName: string;
   investigationId: string;
 }
 
-const DLSDatasetsTable = (props: DLSDatasetsTableProps): React.ReactElement => {
+const BaseDLSDatasetsTable = (
+  props: BaseDLSDatasetsTableProps
+): React.ReactElement => {
   const { investigationId, proposalName } = props;
 
   const [t] = useTranslation();
@@ -80,13 +84,14 @@ const DLSDatasetsTable = (props: DLSDatasetsTableProps): React.ReactElement => {
     },
   ]);
 
-  // isMounted is used to disable queries when the component isn't fully mounted.
+  // isInitialised is used to disable queries when the component isn't fully initialised.
   // It prevents the request being sent twice if default sort is set.
   // It is not needed for cards/tables that don't have default sort.
-  const [isMounted, setIsMounted] = React.useState(false);
+  const [isInitialised, setIsInitialised] = React.useState(false);
+
   React.useEffect(() => {
-    setIsMounted(true);
-  }, []);
+    if (!isInitialised && Object.keys(sort).length > 0) setIsInitialised(true);
+  }, [isInitialised, sort]);
 
   const { fetchNextPage, data } = useDatasetsInfinite(
     [
@@ -101,7 +106,7 @@ const DLSDatasetsTable = (props: DLSDatasetsTableProps): React.ReactElement => {
         filterValue: '"type"',
       },
     ],
-    isMounted
+    isInitialised
   );
 
   const loadMoreRows = React.useCallback(
@@ -215,6 +220,23 @@ const DLSDatasetsTable = (props: DLSDatasetsTableProps): React.ReactElement => {
       detailsPanel={DLSDatasetDetailsPanel}
       columns={columns}
     />
+  );
+};
+
+const DLSDatasetsTable = () => {
+  const { proposalName = '', investigationId = '' } = useParams();
+  return (
+    <WithIdCheck
+      checkingPromise={checkProposalName(
+        proposalName,
+        parseInt(investigationId)
+      )}
+    >
+      <BaseDLSDatasetsTable
+        proposalName={proposalName}
+        investigationId={investigationId}
+      />
+    </WithIdCheck>
   );
 };
 

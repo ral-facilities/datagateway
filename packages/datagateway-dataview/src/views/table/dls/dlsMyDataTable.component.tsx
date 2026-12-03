@@ -26,7 +26,7 @@ import Public from '@mui/icons-material/Public';
 import Save from '@mui/icons-material/Save';
 import Subject from '@mui/icons-material/Subject';
 import { useSelector } from 'react-redux';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { StateType } from '../../../state/app.types';
 
 const DLSMyDataTable = (): React.ReactElement => {
@@ -51,13 +51,19 @@ const DLSMyDataTable = (): React.ReactElement => {
     },
   ]);
 
-  // isMounted is used to disable queries when the component isn't fully mounted.
-  // It prevents the request being sent twice if default sort/filter is set.
-  // It is not needed for cards/tables that don't have default sort/filter.
-  const [isMounted, setIsMounted] = React.useState(false);
+  // isInitialised is used to disable queries when the component isn't fully initialised.
+  // It prevents the request being sent twice if default sort is set.
+  // It is not needed for cards/tables that don't have default sort.
+  const [isInitialised, setIsInitialised] = React.useState(false);
+
   React.useEffect(() => {
-    setIsMounted(true);
-  }, []);
+    if (
+      !isInitialised &&
+      Object.keys(sort).length > 0 &&
+      Object.keys(filters).length > 0
+    )
+      setIsInitialised(true);
+  }, [filters, isInitialised, sort]);
 
   const { fetchNextPage, data } = useInvestigationsInfinite(
     [
@@ -77,7 +83,7 @@ const DLSMyDataTable = (): React.ReactElement => {
       },
     ],
     undefined,
-    isMounted
+    isInitialised
   );
 
   /* istanbul ignore next */
