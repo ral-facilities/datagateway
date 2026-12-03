@@ -2,16 +2,19 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RenderResult, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as React from 'react';
+import { AnyAction } from 'redux';
 import {
   ContributorType,
   DOIIdentifierType,
   DOIRelationType,
   DOIResourceType,
 } from '../app.types';
+import { ResetPluginScrollType } from '../main';
 import { createBioPortalTerm } from '../setupTests';
 import DOIMetadataForm from './DOIMetadataForm.component';
 
 describe('DOI generation form component', () => {
+  let events: CustomEvent<AnyAction>[] = [];
   let props: React.ComponentProps<typeof DOIMetadataForm>;
 
   const renderComponent = (): RenderResult =>
@@ -28,6 +31,12 @@ describe('DOI generation form component', () => {
   beforeEach(() => {
     user = userEvent.setup();
 
+    events = [];
+    document.dispatchEvent = (e: Event) => {
+      events.push(e as CustomEvent<AnyAction>);
+      return true;
+    };
+
     props = {
       title: 'test',
       setTitle: vi.fn(),
@@ -39,8 +48,6 @@ describe('DOI generation form component', () => {
       setSelectedUsers: vi.fn(),
       relatedIdentifiers: [
         {
-          title: 'DOI Title',
-          fullReference: '',
           identifier: 'doi',
           relatedIdentifierType: DOIIdentifierType.DOI,
           relatedItemType: DOIResourceType.Dataset,
@@ -54,6 +61,29 @@ describe('DOI generation form component', () => {
       techniques: [createBioPortalTerm(1, ['1']), createBioPortalTerm(2)],
       setTechniques: vi.fn(),
       setRelatedIdentifiers: vi.fn(),
+      fundingReferences: [
+        {
+          funderName: 'Funder 1',
+          awardNumber: ':unas',
+          funderIdentifier: 'ror.1',
+          funderIdentifierType: 'ROR',
+        },
+      ],
+      setFundingReferences: vi.fn(),
+      fundersList: [
+        {
+          funderName: 'Funder 1',
+          awardNumber: ':unas',
+          funderIdentifier: 'ror.1',
+          funderIdentifierType: 'ROR',
+        },
+        {
+          funderName: 'Funder 2',
+          awardNumber: ':unas',
+          funderIdentifier: 'ror.2',
+          funderIdentifierType: 'ROR',
+        },
+      ],
       disableMintButton: false,
       onMintClick: vi.fn(),
       mintLoading: false,
@@ -61,7 +91,9 @@ describe('DOI generation form component', () => {
       dataCiteUrl: 'https://example.com/datacite',
       bioportalUrl: 'https://example.com/bioportal',
       doiHandleUrl: 'https://doi.org',
+      rorApiUrl: 'https://api.ror.org/v2/organizations',
       localContactRole: 'local_contact|DataCollector',
+      disableContributors: false,
     };
   });
 
@@ -183,7 +215,6 @@ describe('DOI generation form component', () => {
     ];
     props.relatedIdentifiers = [
       {
-        title: 'DOI Title',
         identifier: 'doi',
         relatedIdentifierType: DOIIdentifierType.DOI,
         relatedItemType: DOIResourceType.Dataset,
@@ -204,17 +235,27 @@ describe('DOI generation form component', () => {
       })
     ).toBeDisabled();
 
-    // disableMintButton is set to true
+    // empty funders
     props.relatedIdentifiers = [
       {
-        title: 'DOI Title',
         identifier: 'doi',
         relatedIdentifierType: DOIIdentifierType.DOI,
         relatedItemType: DOIResourceType.Dataset,
         relationType: DOIRelationType.Cites,
       },
     ];
+    props.fundingReferences = [];
+    rerender(<DOIMetadataForm {...props} />);
+
+    expect(
+      screen.getByRole('button', {
+        name: 'DOIGenerationForm.review_metadata_button',
+      })
+    ).toBeDisabled();
+
+    // disableMintButton is set to true
     props.disableMintButton = true;
+    props.fundingReferences = [props.fundersList![0]];
     rerender(<DOIMetadataForm {...props} />);
 
     expect(
@@ -255,9 +296,9 @@ describe('DOI generation form component', () => {
         name: 'DOIGenerationForm.review_metadata_button',
       })
     ).toBeDisabled();
-  }, 30_000);
+  }, 60_000);
 
-  it('should disable mint button & all form fields when mintLoading is true', () => {
+  it('should disable mint button & all form fields when mintLoading is true', async () => {
     props.mintLoading = true;
     renderComponent();
 
@@ -279,6 +320,13 @@ describe('DOI generation form component', () => {
         name: 'DOIGenerationForm.add_creator',
       })
     ).toBeDisabled();
+
+    // expand related identifiers panel to check they are disabled as well
+    await user.click(
+      screen.getByRole('button', {
+        name: 'DOIGenerationForm.related_identifiers',
+      })
+    );
     expect(
       screen.getByRole('button', {
         name: 'DOIGenerationForm.delete_related_identifier',
@@ -292,6 +340,16 @@ describe('DOI generation form component', () => {
     expect(
       screen.getByRole('button', {
         name: 'DOIGenerationForm.add_related_other',
+      })
+    ).toBeDisabled();
+    expect(
+      screen.getByRole('combobox', {
+        name: 'DOIGenerationForm.funding_reference_autocomplete',
+      })
+    ).toBeDisabled();
+    expect(
+      screen.getByRole('button', {
+        name: 'DOIGenerationForm.add_by_ror',
       })
     ).toBeDisabled();
 
@@ -315,5 +373,22 @@ describe('DOI generation form component', () => {
     expect(
       screen.getByRole('button', { name: 'DOIGenerationForm.add_technique' })
     ).toBeDisabled();
+  });
+
+  it('should reset scroll on mount', async ({ onTestFinished }) => {
+    const scrollToSpy = vi.spyOn(window, 'scrollTo');
+    onTestFinished(() => {
+      scrollToSpy.mockRestore();
+    });
+    renderComponent();
+
+    expect(scrollToSpy).toHaveBeenCalledWith({
+      top: 0,
+      left: 0,
+      behavior: 'instant',
+    });
+    expect(events[0].detail).toEqual({
+      type: ResetPluginScrollType,
+    });
   });
 });

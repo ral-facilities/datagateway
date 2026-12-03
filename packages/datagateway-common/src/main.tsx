@@ -59,6 +59,7 @@ export * from './parseTokens';
 
 export {
   default as ArrowTooltip,
+  StyledTooltip,
   getTooltipText,
 } from './arrowtooltip.component';
 export { default as DGThemeProvider } from './dgThemeProvider.component';
@@ -95,6 +96,7 @@ export { default as DOIConfirmDialog } from './dois/DOIConfirmDialog.component';
 export { default as DOIMetadataConfirmation } from './dois/DOIMetadataConfirmation.component';
 export { default as DOIMetadataForm } from './dois/DOIMetadataForm.component';
 export type { ContributorUser } from './dois/creatorsAndContributors.component';
+export { NO_FUNDER_OPTION_FUNDINGIDENTIFIER } from './dois/fundingReferences.component';
 
 export { default as DialogContent } from './dialogContent.component';
 export { default as DialogTitle } from './dialogTitle.component';

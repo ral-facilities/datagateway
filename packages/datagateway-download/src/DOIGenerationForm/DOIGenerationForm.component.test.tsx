@@ -3,6 +3,7 @@ import {
   RenderResult,
   render,
   screen,
+  waitFor,
   waitForElementToBeRemoved,
   within,
 } from '@testing-library/react';
@@ -12,7 +13,7 @@ import {
   DOIIdentifierType,
   DOIRelationType,
   DOIResourceType,
-  DataCiteDOI,
+  ROR,
   User,
   fetchDownloadCart,
 } from 'datagateway-common';
@@ -85,8 +86,23 @@ describe('DOI generation form component', () => {
   let user: ReturnType<typeof userEvent.setup>;
 
   let mockUser: User;
-  let mockDOIResponse: { data: DataCiteDOI };
+  let mockDOIResponse: { DOI: string; RA?: string; status?: string };
   let mockDraftResponse: Awaited<ReturnType<typeof mintDraftCart>>;
+  let mockROR: ROR;
+  const fundersList = [
+    {
+      funderName: 'Funder 1',
+      awardNumber: ':unas',
+      funderIdentifier: 'ror.1',
+      funderIdentifierType: 'ROR',
+    },
+    {
+      funderName: 'Funder 2',
+      awardNumber: ':unas',
+      funderIdentifier: 'ror.2',
+      funderIdentifierType: 'ROR',
+    },
+  ];
 
   beforeEach(() => {
     user = userEvent.setup();
@@ -98,46 +114,7 @@ describe('DOI generation form component', () => {
       email: 'user2@example.com',
       affiliation: 'Example 2 Uni',
     };
-    mockDOIResponse = {
-      data: {
-        id: '1',
-        type: 'DOI',
-        attributes: {
-          doi: 'related.doi.1',
-          titles: [{ title: 'Related DOI 1' }],
-          url: 'www.example.com',
-          // minimum data to not error
-          descriptions: [],
-          creators: [],
-          contributors: [],
-          relatedIdentifiers: [],
-          publisher: {
-            name: 'test',
-            publisherIdentifier: null,
-            publisherIdentifierScheme: null,
-            schemeUri: null,
-          },
-          publicationYear: 2025,
-          dates: [],
-          types: {
-            resourceType: 'Experimental Datasets',
-            resourceTypeGeneral: 'Other',
-          },
-          rightsList: [],
-          geoLocations: [],
-          fundingReferences: [],
-          subjects: [],
-          sizes: [],
-          identifiers: [],
-          alternateIdentifiers: [],
-          language: null,
-          formats: [],
-          relatedItems: [],
-          version: '1',
-        },
-        relationships: [],
-      },
-    };
+    mockDOIResponse = { DOI: 'related.doi.1', RA: 'DataCite' };
     mockDraftResponse = {
       concept: {
         data_publication_id: '1',
@@ -176,6 +153,10 @@ describe('DOI generation form component', () => {
         },
       },
     };
+    mockROR = {
+      id: 'ror.5',
+      names: [{ types: ['ror_display'], value: 'Funder 5' }],
+    };
 
     vi.mocked(fetchDownloadCart).mockResolvedValue(mockCartItems);
 
@@ -203,9 +184,17 @@ describe('DOI generation form component', () => {
           return Promise.resolve({
             data: mockUser,
           });
-        } else if (/\/dois\/.*/.test(url)) {
+        } else if (/\/doiRA\/.*/.test(url)) {
           return Promise.resolve({
-            data: mockDOIResponse,
+            data: [mockDOIResponse],
+          });
+        } else if (/\/organizations/.test(url)) {
+          return Promise.resolve({
+            data: mockROR,
+          });
+        } else if (/\/funders.json$/.test(url)) {
+          return Promise.resolve({
+            data: fundersList,
           });
         } else if (/\/search.*/.test(url)) {
           return Promise.resolve({
@@ -341,6 +330,19 @@ describe('DOI generation form component', () => {
       })
     );
 
+    // funding references
+    await user.type(
+      await screen.findByRole('combobox', {
+        name: 'DOIGenerationForm.funding_reference_autocomplete',
+      }),
+      'no{enter}'
+    );
+    expect(
+      screen.getByRole('button', {
+        name: 'DOIGenerationForm.no_funder_option',
+      })
+    ).toBeInTheDocument();
+
     await user.click(
       await screen.findByRole('button', {
         name: 'DOIGenerationForm.review_metadata_button',
@@ -350,6 +352,29 @@ describe('DOI generation form component', () => {
     // expect confirmation page to appear, confirm submission
 
     await screen.findByText('DOIGenerationForm.review_metadata');
+
+    expect(mintDraftCart).toHaveBeenCalledWith(
+      mockCartItems,
+      {
+        title: 't',
+        description: 'd',
+        creators: [{ username: '1', contributor_type: 'Creator' }],
+        related_items: [],
+        subjects: [
+          { subject: 'subject' },
+          { subject: 'sample:sample' },
+          {
+            subject: 'technique1',
+            schemeUri: 'http://purl.org/pan-science/PaNET/',
+            valueUri: 'http://purl.org/pan-science/PaNET/1',
+            subjectScheme:
+              'Photon and Neutron Experimental Techniques (PaNET) ontology',
+          },
+        ],
+        funding_references: undefined,
+      },
+      expect.any(Object)
+    );
 
     await user.click(
       screen.getByRole('button', { name: 'DOIGenerationForm.generate_DOI' })
@@ -439,6 +464,12 @@ describe('DOI generation form component', () => {
       })
     );
     await user.click(await screen.findByRole('option', { name: 'Editor' }));
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'DOIGenerationForm.related_identifiers',
+      })
+    );
 
     await user.type(
       screen.getByRole('textbox', {
@@ -554,6 +585,20 @@ describe('DOI generation form component', () => {
       's{enter}'
     );
 
+    // missing funding references
+    expect(
+      screen.getByRole('button', {
+        name: 'DOIGenerationForm.review_metadata_button',
+      })
+    ).toBeDisabled();
+
+    await user.type(
+      screen.getByRole('combobox', {
+        name: 'DOIGenerationForm.funding_reference_autocomplete',
+      }),
+      '1{enter}'
+    );
+
     await user.click(
       screen.getByRole('button', {
         name: 'DOIGenerationForm.review_metadata_button',
@@ -575,7 +620,6 @@ describe('DOI generation form component', () => {
         ],
         related_items: [
           {
-            title: 'Related DOI 1',
             identifier: 'related.doi.1',
             relatedIdentifierType: DOIIdentifierType.DOI,
             relationType: DOIRelationType.IsCitedBy,
@@ -593,6 +637,7 @@ describe('DOI generation form component', () => {
               'Photon and Neutron Experimental Techniques (PaNET) ontology',
           },
         ],
+        funding_references: [fundersList[0]],
       },
       expect.any(Object)
     );
@@ -638,6 +683,14 @@ describe('DOI generation form component', () => {
         name: 'DOIGenerationForm.samples',
       }),
       'sample{enter}'
+    );
+
+    // funding references
+    await user.type(
+      screen.getByRole('combobox', {
+        name: 'DOIGenerationForm.funding_reference_autocomplete',
+      }),
+      'no{enter}'
     );
 
     // technique selector
@@ -762,10 +815,12 @@ describe('DOI generation form component', () => {
       })
     );
 
-    await waitForElementToBeRemoved(() =>
-      screen.queryByRole('dialog', {
-        name: 'DOIGenerationForm.technique_dialog_title',
-      })
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', {
+          name: 'DOIGenerationForm.technique_dialog_title',
+        })
+      ).not.toBeInTheDocument()
     );
 
     // missing cart
@@ -840,10 +895,12 @@ describe('DOI generation form component', () => {
       })
     );
 
-    await waitForElementToBeRemoved(() =>
-      screen.queryByRole('dialog', {
-        name: 'DOIGenerationForm.technique_dialog_title',
-      })
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', {
+          name: 'DOIGenerationForm.technique_dialog_title',
+        })
+      ).not.toBeInTheDocument()
     );
 
     // empty cart
@@ -918,10 +975,12 @@ describe('DOI generation form component', () => {
       })
     );
 
-    await waitForElementToBeRemoved(() =>
-      screen.queryByRole('dialog', {
-        name: 'DOIGenerationForm.technique_dialog_title',
-      })
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', {
+          name: 'DOIGenerationForm.technique_dialog_title',
+        })
+      ).not.toBeInTheDocument()
     );
 
     // no users
@@ -936,7 +995,9 @@ describe('DOI generation form component', () => {
       screen.getByRole('button', { name: 'DOIGenerationForm.add_creator' })
     ).toBeDisabled();
     expect(
-      screen.getByRole('button', { name: 'DOIGenerationForm.add_contributor' })
+      screen.getByRole('button', {
+        name: 'DOIGenerationForm.add_contributor',
+      })
     ).toBeDisabled();
   }, 60_000);
 
@@ -1062,5 +1123,17 @@ describe('DOI generation form component', () => {
         })
       ).toBeInTheDocument();
     });
+  });
+
+  it('should not show the add contributor button if the feature is disabled', async () => {
+    mockedSettings.uiFeatures.disableContributors = true;
+    renderComponent();
+    // accept data policy
+    await user.click(
+      screen.getByRole('button', { name: 'acceptDataPolicy.accept' })
+    );
+    expect(
+      screen.queryByText(`DOIGenerationForm.add_contributor`)
+    ).not.toBeInTheDocument();
   });
 });

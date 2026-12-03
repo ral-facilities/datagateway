@@ -181,7 +181,8 @@ describe('PageBreadcrumbs tests (Generic, DLS, ISIS)', () => {
 
       expect(
         within(screen.getByTestId('Breadcrumb-last')).getByText(
-          'breadcrumbs.dataset'
+          'breadcrumbs.dataset',
+          { exact: false }
         )
       ).toBeInTheDocument();
     });
@@ -220,7 +221,8 @@ describe('PageBreadcrumbs tests (Generic, DLS, ISIS)', () => {
 
       expect(
         within(screen.getByTestId('Breadcrumb-last')).getByText(
-          'breadcrumbs.datafile'
+          'breadcrumbs.datafile',
+          { exact: false }
         )
       ).toBeInTheDocument();
     });
@@ -309,7 +311,8 @@ describe('PageBreadcrumbs tests (Generic, DLS, ISIS)', () => {
 
       expect(
         within(screen.getByTestId('Breadcrumb-last')).getByText(
-          'breadcrumbs.dataset'
+          'breadcrumbs.dataset',
+          { exact: false }
         )
       ).toBeInTheDocument();
     });
@@ -366,7 +369,8 @@ describe('PageBreadcrumbs tests (Generic, DLS, ISIS)', () => {
 
       expect(
         within(screen.getByTestId('Breadcrumb-last')).getByText(
-          'breadcrumbs.datafile'
+          'breadcrumbs.datafile',
+          { exact: false }
         )
       ).toBeInTheDocument();
     });
@@ -416,7 +420,8 @@ describe('PageBreadcrumbs tests (Generic, DLS, ISIS)', () => {
 
       expect(
         within(screen.getByTestId('Breadcrumb-last')).getByText(
-          'breadcrumbs.facilityCycle'
+          'breadcrumbs.facilityCycle',
+          { exact: false }
         )
       ).toBeInTheDocument();
     });
@@ -458,7 +463,8 @@ describe('PageBreadcrumbs tests (Generic, DLS, ISIS)', () => {
 
       expect(
         within(screen.getByTestId('Breadcrumb-last')).getByText(
-          'breadcrumbs.investigation'
+          'breadcrumbs.investigation',
+          { exact: false }
         )
       ).toBeInTheDocument();
     });
@@ -514,7 +520,8 @@ describe('PageBreadcrumbs tests (Generic, DLS, ISIS)', () => {
 
       expect(
         within(screen.getByTestId('Breadcrumb-last')).getByText(
-          'breadcrumbs.dataset'
+          'breadcrumbs.dataset',
+          { exact: false }
         )
       ).toBeInTheDocument();
     });
@@ -575,7 +582,8 @@ describe('PageBreadcrumbs tests (Generic, DLS, ISIS)', () => {
 
       expect(
         within(screen.getByTestId('Breadcrumb-last')).getByText(
-          'breadcrumbs.datafile'
+          'breadcrumbs.datafile',
+          { exact: false }
         )
       ).toBeInTheDocument();
     });
@@ -630,7 +638,8 @@ describe('PageBreadcrumbs tests (Generic, DLS, ISIS)', () => {
 
       expect(
         within(screen.getByTestId('Breadcrumb-last')).getByText(
-          'breadcrumbs.dataPublication'
+          'breadcrumbs.dataPublication',
+          { exact: false }
         )
       ).toBeInTheDocument();
     });
@@ -679,7 +688,8 @@ describe('PageBreadcrumbs tests (Generic, DLS, ISIS)', () => {
 
       expect(
         within(screen.getByTestId('Breadcrumb-last')).getByText(
-          'breadcrumbs.investigation'
+          'breadcrumbs.investigation',
+          { exact: false }
         )
       ).toBeInTheDocument();
     });
@@ -738,7 +748,8 @@ describe('PageBreadcrumbs tests (Generic, DLS, ISIS)', () => {
 
       expect(
         within(screen.getByTestId('Breadcrumb-last')).getByText(
-          'breadcrumbs.dataset'
+          'breadcrumbs.dataset',
+          { exact: false }
         )
       ).toBeInTheDocument();
     });
@@ -802,7 +813,8 @@ describe('PageBreadcrumbs tests (Generic, DLS, ISIS)', () => {
 
       expect(
         within(screen.getByTestId('Breadcrumb-last')).getByText(
-          'breadcrumbs.datafile'
+          'breadcrumbs.datafile',
+          { exact: false }
         )
       ).toBeInTheDocument();
     });

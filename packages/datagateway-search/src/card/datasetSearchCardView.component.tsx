@@ -2,6 +2,7 @@ import CalendarToday from '@mui/icons-material/CalendarToday';
 import ConfirmationNumber from '@mui/icons-material/ConfirmationNumber';
 import Fingerprint from '@mui/icons-material/Fingerprint';
 import Save from '@mui/icons-material/Save';
+import Title from '@mui/icons-material/Title';
 import { Grid, Paper, Typography, styled } from '@mui/material';
 import {
   AddToCartButton,
@@ -101,45 +102,66 @@ const DatasetCardView: React.FC<DatasetCardViewProps> = (props) => {
           },
           {
             target: 'InvestigationInstrument',
-            dimensions: [{ dimension: 'instrument.name' }],
+            dimensions: [
+              { dimension: 'instrument.name' },
+              { dimension: 'instrument.fullName' },
+            ],
           },
         ],
       },
       currentTab === 'dataset' ? filters : {},
       {
         enabled: dataset && searchText !== null,
-        // this select removes the facet count for the InvestigationInstrument.instrument.name
+        // this select removes the facet count for the InvestigationInstrument.instrument.name/fullName
         // facet since the number is confusing for datafiles
         select: (data) => ({
           ...data,
-          pages: data.pages.map(
-            (searchResponse): SearchResponse => ({
-              ...searchResponse,
-              dimensions: {
-                ...searchResponse.dimensions,
-                ...(searchResponse.dimensions?.[
-                  'InvestigationInstrument.instrument.name'
-                ]
-                  ? {
-                      'InvestigationInstrument.instrument.name': Object.keys(
-                        searchResponse.dimensions?.[
-                          'InvestigationInstrument.instrument.name'
-                        ]
-                      ).reduce(
-                        (
-                          accumulator: { [key: string]: undefined },
-                          current: string
-                        ) => {
-                          accumulator[current] = undefined;
-                          return accumulator;
-                        },
-                        {}
-                      ),
-                    }
-                  : {}),
-              },
-            })
-          ),
+          pages: data.pages.map((searchResponse) => ({
+            ...searchResponse,
+            dimensions: {
+              ...searchResponse.dimensions,
+              ...(searchResponse.dimensions?.[
+                'InvestigationInstrument.instrument.name'
+              ]
+                ? {
+                    'InvestigationInstrument.instrument.name': Object.keys(
+                      searchResponse.dimensions?.[
+                        'InvestigationInstrument.instrument.name'
+                      ]
+                    ).reduce(
+                      (
+                        accumulator: { [key: string]: undefined },
+                        current: string
+                      ) => {
+                        accumulator[current] = undefined;
+                        return accumulator;
+                      },
+                      {}
+                    ),
+                  }
+                : {}),
+              ...(searchResponse.dimensions?.[
+                'InvestigationInstrument.instrument.fullName'
+              ]
+                ? {
+                    'InvestigationInstrument.instrument.fullName': Object.keys(
+                      searchResponse.dimensions?.[
+                        'InvestigationInstrument.instrument.fullName'
+                      ]
+                    ).reduce(
+                      (
+                        accumulator: { [key: string]: undefined },
+                        current: string
+                      ) => {
+                        accumulator[current] = undefined;
+                        return accumulator;
+                      },
+                      {}
+                    ),
+                  }
+                : {}),
+            },
+          })),
         }),
       }
     );
@@ -254,6 +276,16 @@ const DatasetCardView: React.FC<DatasetCardViewProps> = (props) => {
           formatBytes(dataset.fileSize),
         disableSort: true,
       },
+      ...(hierarchy === FACILITY_NAME.dls
+        ? [
+            {
+              icon: Title,
+              label: t('datasets.type'),
+              dataKey: 'type.name',
+              disableSort: true,
+            },
+          ]
+        : []),
       ...(hierarchy !== FACILITY_NAME.isis
         ? [
             {

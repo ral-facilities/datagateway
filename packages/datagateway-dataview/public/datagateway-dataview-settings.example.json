@@ -4,13 +4,16 @@
   "landingPageLogo": "STFC",
   "features": {
     "disableAnonDownload": false,
-    "disableSelectAll": false
+    "disableSelectAll": false,
+    "disableContributors": false
   },
   "idsUrl": "example.ids.url",
   "apiUrl": "example.api.url",
   "downloadApiUrl": "example.download.api.url",
   "doiMinterUrl": null,
   "dataCiteUrl": null,
+  "rorApiUrl": "https://api.ror.org/v2/organizations",
+  "doiHandleUrl": "https://doi.org",
   "bioportalUrl": "/bioportal",
   "anonUserName": "anon/anon",
   "PIRole": "PI",

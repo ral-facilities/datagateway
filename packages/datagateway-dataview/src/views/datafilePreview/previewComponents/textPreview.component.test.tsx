@@ -114,7 +114,9 @@ describe('TextPreview', () => {
       });
 
       expect(
-        await screen.findByLabelText('datafiles.preview.txt.file_content_label')
+        await screen.findByLabelText(
+          'datafiles.preview.txt.file_content_label {fileName:Datafile.txt}'
+        )
       ).toHaveStyle({
         'font-size': '13px',
       });
@@ -136,7 +138,9 @@ describe('TextPreview', () => {
       });
 
       expect(
-        await screen.findByLabelText('datafiles.preview.txt.file_content_label')
+        await screen.findByLabelText(
+          'datafiles.preview.txt.file_content_label {fileName:Datafile.txt}'
+        )
       ).toHaveStyle({
         'font-size': '11px',
       });

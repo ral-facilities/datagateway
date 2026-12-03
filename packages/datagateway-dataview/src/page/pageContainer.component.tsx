@@ -89,6 +89,8 @@ export const paths = {
     isisDatasetLanding:
       '/browse/instrument/:instrumentId/facilityCycle/:facilityCycleId/investigation/:investigationId/dataset/:datasetId',
     dlsDataPublicationLanding: '/browse/dataPublication/:dataPublicationId',
+    dlsDataPublicationLandingEdit:
+      '/browse/dataPublication/:dataPublicationId/edit',
   },
   toggle: {
     investigation: '/browse/investigation',
@@ -422,7 +424,7 @@ const ViewRouting = React.memo(
         (pathPattern) => matchPath(pathPattern, location.pathname) === null
       ) &&
       !matchPath(
-        paths.landing.dlsDataPublicationLanding + '/edit',
+        paths.landing.dlsDataPublicationLandingEdit,
         location.pathname
       );
 
@@ -616,6 +618,11 @@ const PageContainer = (props: { loggedInAnonymously: boolean }) => {
     [location.search]
   );
 
+  const { doiType } = React.useMemo(
+    () => parseSearchToQuery(location.search),
+    [location.search]
+  );
+
   const dlsDefaultFilters = {
     startDate: {
       endDate: `${new Date(Date.now()).toISOString().split('T')[0]}`,
@@ -623,7 +630,7 @@ const PageContainer = (props: { loggedInAnonymously: boolean }) => {
   };
 
   const disabled =
-    Object.keys(filters).length === 0 ||
+    (Object.keys(filters).length === 0 && doiType === null) ||
     (location.pathname === paths.myData.dls &&
       JSON.stringify(filters) === JSON.stringify(dlsDefaultFilters))
       ? true
@@ -631,11 +638,14 @@ const PageContainer = (props: { loggedInAnonymously: boolean }) => {
 
   const pushFilters = useUpdateQueryParam('filters', 'push');
 
+  const pushDOIType = useUpdateQueryParam('doiType', 'push');
+
   const handleButtonClearFilters = (): void => {
     if (location.pathname === paths.myData.dls) {
       pushFilters(dlsDefaultFilters);
     } else {
       pushFilters({});
+      pushDOIType(null);
     }
   };
 

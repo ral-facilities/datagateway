@@ -163,7 +163,7 @@ const PageRouting = ({ view, loggedInAnonymously }: PageRoutingProps) => {
         />
 
         <Route
-          path={paths.landing.dlsDataPublicationLanding + '/edit'}
+          path={paths.landing.dlsDataPublicationLandingEdit}
           element={<DLSDataPublicationEditForm />}
         />
 

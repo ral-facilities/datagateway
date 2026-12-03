@@ -4,8 +4,10 @@ import {
   ContributorType,
   ContributorUser,
   DOIConfirmDialog,
+  DOIFundingReference,
   DOIMetadataConfirmation,
   DOIMetadataForm,
+  NO_FUNDER_OPTION_FUNDINGIDENTIFIER,
   RelatedIdentifier,
   isMintabilityErrorExpected,
   readSciGatewayToken,
@@ -15,6 +17,7 @@ import {
   useDataPublicationsByFilters,
   useDeleteDraftVersion,
   useDraftVersionDOI,
+  useFunders,
   useIsCartMintable,
   usePublishDraftVersion,
 } from 'datagateway-common';
@@ -48,6 +51,9 @@ const BaseDLSDataPublicationEditForm: React.FC<
   const [techniques, setTechniques] = React.useState<BioPortalTerm[]>([]);
   const [subjects, setSubjects] = React.useState<string[]>([]);
   const [samples, setSamples] = React.useState<string[]>([]);
+  const [fundingReferences, setFundingReferences] = React.useState<
+    DOIFundingReference[]
+  >([]);
 
   const [showMintConfirmation, setShowMintConfirmation] = React.useState(false);
   const [showMetadataConfirmation, setShowMetadataConfirmation] =
@@ -65,8 +71,14 @@ const BaseDLSDataPublicationEditForm: React.FC<
   const doiHandleUrl = useSelector(
     (state: StateType) => state.dgcommon.urls.doiHandleUrl
   );
+  const rorApiUrl = useSelector(
+    (state: StateType) => state.dgcommon.urls.rorApiUrl
+  );
   const localContactRole = useSelector(
     (state: StateType) => state.dgdataview.localContactRole
+  );
+  const disableContributors = useSelector(
+    (state: StateType) => state.dgcommon.features?.disableContributors ?? false
   );
 
   const { data: dataPublication } = useDataPublication(
@@ -109,6 +121,12 @@ const BaseDLSDataPublicationEditForm: React.FC<
     !!dataPublication?.pid
   );
   const versionDataPublication = versionDataPublications?.[0];
+
+  const { data: fundersList } = useFunders(
+    import.meta.env.VITE_DATAVIEW_BUILD_DIRECTORY
+      ? import.meta.env.VITE_DATAVIEW_BUILD_DIRECTORY + 'funders.json'
+      : '/funders.json'
+  );
 
   React.useEffect(() => {
     if (dataPublication) {
@@ -169,6 +187,7 @@ const BaseDLSDataPublicationEditForm: React.FC<
       setSubjects(originalSubjects);
       setSamples(originalSamples);
       setTechniques(originalTechniques);
+      setFundingReferences(dataciteData.attributes.fundingReferences);
     }
   }, [dataciteData]);
 
@@ -342,6 +361,11 @@ const BaseDLSDataPublicationEditForm: React.FC<
               valueUri: t['@id'],
             })),
           ],
+          funding_references:
+            fundingReferences[0].funderIdentifier !==
+            NO_FUNDER_OPTION_FUNDINGIDENTIFIER
+              ? fundingReferences
+              : undefined,
         },
       }).then(() => {
         setShowMetadataConfirmation(true);
@@ -352,6 +376,7 @@ const BaseDLSDataPublicationEditForm: React.FC<
     dataPublication,
     dataPublicationId,
     description,
+    fundingReferences,
     mintDraftVersionDOI,
     relatedIdentifiers,
     samples,
@@ -446,6 +471,7 @@ const BaseDLSDataPublicationEditForm: React.FC<
                   doiMinterUrl={doiMinterUrl}
                   bioportalUrl={bioportalUrl}
                   doiHandleUrl={doiHandleUrl}
+                  rorApiUrl={rorApiUrl}
                   title={title}
                   setTitle={setTitle}
                   description={description}
@@ -460,10 +486,14 @@ const BaseDLSDataPublicationEditForm: React.FC<
                   setSamples={setSamples}
                   subjects={subjects}
                   setSubjects={setSubjects}
+                  fundingReferences={fundingReferences}
+                  setFundingReferences={setFundingReferences}
+                  fundersList={fundersList}
                   disableMintButton={false}
                   mintLoading={mintDraftVersionStatus === 'pending'}
                   onMintClick={handleMintClick}
                   localContactRole={localContactRole}
+                  disableContributors={disableContributors}
                 />
               </Grid>
             </Paper>

@@ -64,6 +64,10 @@ describe('DLS Datasets - Card View', () => {
         createTime: '2019-07-23',
         fileSize: 1,
         fileCount: 1,
+        type: {
+          id: 2,
+          name: 'Type2',
+        },
       },
     ];
     window.history.replaceState(

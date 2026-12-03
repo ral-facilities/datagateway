@@ -1,5 +1,7 @@
 import CalendarToday from '@mui/icons-material/CalendarToday';
+import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
 import Save from '@mui/icons-material/Save';
+import Title from '@mui/icons-material/Title';
 import {
   AddToCartButton,
   CardView,
@@ -19,8 +21,6 @@ import {
   useTextFilter,
 } from 'datagateway-common';
 import React from 'react';
-
-import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useParams } from 'react-router';
 import { checkProposalName } from '../../../page/idCheckFunctions';
@@ -76,6 +76,10 @@ const BaseDLSDatasetsCardView = (
           'investigation.id': { eq: investigationId },
         }),
       },
+      {
+        filterType: 'include',
+        filterValue: '"type"',
+      },
     ],
     isInitialised
   );
@@ -109,6 +113,12 @@ const BaseDLSDatasetsCardView = (
 
   const information: CardViewDetails[] = React.useMemo(
     () => [
+      {
+        icon: Title,
+        label: t('datasets.type'),
+        dataKey: 'type.name',
+        filterComponent: textFilter,
+      },
       {
         icon: ConfirmationNumberIcon,
         label: t('datasets.datafile_count'),
@@ -146,7 +156,7 @@ const BaseDLSDatasetsCardView = (
         filterComponent: dateFilter,
       },
     ],
-    [dateFilter, t]
+    [dateFilter, t, textFilter]
   );
 
   const buttons = React.useMemo(

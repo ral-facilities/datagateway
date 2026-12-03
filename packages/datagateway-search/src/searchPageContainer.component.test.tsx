@@ -363,7 +363,10 @@ describe('SearchPageContainer - Tests', () => {
               },
               {
                 target: 'InvestigationInstrument',
-                dimensions: [{ dimension: 'instrument.name' }],
+                dimensions: [
+                  { dimension: 'instrument.name' },
+                  { dimension: 'instrument.fullName' },
+                ],
               },
             ],
           },
@@ -404,7 +407,10 @@ describe('SearchPageContainer - Tests', () => {
               },
               {
                 target: 'InvestigationInstrument',
-                dimensions: [{ dimension: 'instrument.name' }],
+                dimensions: [
+                  { dimension: 'instrument.name' },
+                  { dimension: 'instrument.fullName' },
+                ],
               },
             ],
           },
@@ -448,7 +454,10 @@ describe('SearchPageContainer - Tests', () => {
               },
               {
                 target: 'InvestigationInstrument',
-                dimensions: [{ dimension: 'instrument.name' }],
+                dimensions: [
+                  { dimension: 'instrument.name' },
+                  { dimension: 'instrument.fullName' },
+                ],
               },
             ],
           },
@@ -486,7 +495,10 @@ describe('SearchPageContainer - Tests', () => {
               },
               {
                 target: 'InvestigationInstrument',
-                dimensions: [{ dimension: 'instrument.name' }],
+                dimensions: [
+                  { dimension: 'instrument.name' },
+                  { dimension: 'instrument.fullName' },
+                ],
               },
             ],
           },
@@ -527,7 +539,10 @@ describe('SearchPageContainer - Tests', () => {
               },
               {
                 target: 'InvestigationInstrument',
-                dimensions: [{ dimension: 'instrument.name' }],
+                dimensions: [
+                  { dimension: 'instrument.name' },
+                  { dimension: 'instrument.fullName' },
+                ],
               },
             ],
           },
@@ -571,7 +586,10 @@ describe('SearchPageContainer - Tests', () => {
               },
               {
                 target: 'InvestigationInstrument',
-                dimensions: [{ dimension: 'instrument.name' }],
+                dimensions: [
+                  { dimension: 'instrument.name' },
+                  { dimension: 'instrument.fullName' },
+                ],
               },
             ],
           },
@@ -614,7 +632,10 @@ describe('SearchPageContainer - Tests', () => {
               },
               {
                 target: 'InvestigationInstrument',
-                dimensions: [{ dimension: 'instrument.name' }],
+                dimensions: [
+                  { dimension: 'instrument.name' },
+                  { dimension: 'instrument.fullName' },
+                ],
               },
             ],
           },
@@ -655,7 +676,10 @@ describe('SearchPageContainer - Tests', () => {
               },
               {
                 target: 'InvestigationInstrument',
-                dimensions: [{ dimension: 'instrument.name' }],
+                dimensions: [
+                  { dimension: 'instrument.name' },
+                  { dimension: 'instrument.fullName' },
+                ],
               },
             ],
           },
@@ -698,7 +722,10 @@ describe('SearchPageContainer - Tests', () => {
               },
               {
                 target: 'InvestigationInstrument',
-                dimensions: [{ dimension: 'instrument.name' }],
+                dimensions: [
+                  { dimension: 'instrument.name' },
+                  { dimension: 'instrument.fullName' },
+                ],
               },
             ],
           },
@@ -740,7 +767,10 @@ describe('SearchPageContainer - Tests', () => {
               },
               {
                 target: 'InvestigationInstrument',
-                dimensions: [{ dimension: 'instrument.name' }],
+                dimensions: [
+                  { dimension: 'instrument.name' },
+                  { dimension: 'instrument.fullName' },
+                ],
               },
             ],
           },
@@ -781,7 +811,10 @@ describe('SearchPageContainer - Tests', () => {
               },
               {
                 target: 'InvestigationInstrument',
-                dimensions: [{ dimension: 'instrument.name' }],
+                dimensions: [
+                  { dimension: 'instrument.name' },
+                  { dimension: 'instrument.fullName' },
+                ],
               },
             ],
           },
@@ -824,7 +857,10 @@ describe('SearchPageContainer - Tests', () => {
               },
               {
                 target: 'InvestigationInstrument',
-                dimensions: [{ dimension: 'instrument.name' }],
+                dimensions: [
+                  { dimension: 'instrument.name' },
+                  { dimension: 'instrument.fullName' },
+                ],
               },
             ],
           },
@@ -1023,7 +1059,10 @@ describe('SearchPageContainer - Tests', () => {
               },
               {
                 target: 'InvestigationInstrument',
-                dimensions: [{ dimension: 'instrument.name' }],
+                dimensions: [
+                  { dimension: 'instrument.name' },
+                  { dimension: 'instrument.fullName' },
+                ],
               },
             ],
           },
@@ -1058,7 +1097,10 @@ describe('SearchPageContainer - Tests', () => {
               },
               {
                 target: 'InvestigationInstrument',
-                dimensions: [{ dimension: 'instrument.name' }],
+                dimensions: [
+                  { dimension: 'instrument.name' },
+                  { dimension: 'instrument.fullName' },
+                ],
               },
             ],
           },
@@ -1104,7 +1146,10 @@ describe('SearchPageContainer - Tests', () => {
               },
               {
                 target: 'InvestigationInstrument',
-                dimensions: [{ dimension: 'instrument.name' }],
+                dimensions: [
+                  { dimension: 'instrument.name' },
+                  { dimension: 'instrument.fullName' },
+                ],
               },
             ],
           },
@@ -1129,7 +1174,10 @@ describe('SearchPageContainer - Tests', () => {
               },
               {
                 target: 'InvestigationInstrument',
-                dimensions: [{ dimension: 'instrument.name' }],
+                dimensions: [
+                  { dimension: 'instrument.name' },
+                  { dimension: 'instrument.fullName' },
+                ],
               },
             ],
           },
@@ -1189,7 +1237,10 @@ describe('SearchPageContainer - Tests', () => {
               },
               {
                 target: 'InvestigationInstrument',
-                dimensions: [{ dimension: 'instrument.name' }],
+                dimensions: [
+                  { dimension: 'instrument.name' },
+                  { dimension: 'instrument.fullName' },
+                ],
               },
             ],
           },
@@ -1320,7 +1371,10 @@ describe('SearchPageContainer - Tests', () => {
               },
               {
                 target: 'InvestigationInstrument',
-                dimensions: [{ dimension: 'instrument.name' }],
+                dimensions: [
+                  { dimension: 'instrument.name' },
+                  { dimension: 'instrument.fullName' },
+                ],
               },
             ],
           },

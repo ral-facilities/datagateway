@@ -2,6 +2,7 @@ import React from 'react';
 
 import Assessment from '@mui/icons-material/Assessment';
 import CalendarToday from '@mui/icons-material/CalendarToday';
+import Public from '@mui/icons-material/Public';
 import Save from '@mui/icons-material/Save';
 import { Typography } from '@mui/material';
 import {
@@ -10,6 +11,7 @@ import {
   CardViewDetails,
   DLSVisitDetailsPanel,
   Investigation,
+  externalSiteLink,
   formatBytes,
   nestedValue,
   parseSearchToQuery,
@@ -24,7 +26,9 @@ import {
   useTextFilter,
 } from 'datagateway-common';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 import { useLocation, useParams } from 'react-router';
+import { StateType } from '../../../state/app.types';
 
 interface BaseDLSVisitsCVProps {
   proposalName: string;
@@ -37,6 +41,9 @@ const BaseDLSVisitsCardView = (
 
   const [t] = useTranslation();
   const location = useLocation();
+  const doiHandleUrl = useSelector(
+    (state: StateType) => state.dgcommon.urls.doiHandleUrl
+  );
 
   const { filters, view, sort, page, results } = React.useMemo(
     () => parseSearchToQuery(location.search),
@@ -110,6 +117,23 @@ const BaseDLSVisitsCardView = (
   const information: CardViewDetails[] = React.useMemo(
     () => [
       {
+        content: function doiFormat(entity: Investigation) {
+          if (entity.doi) {
+            return externalSiteLink(
+              `${doiHandleUrl}/${entity.doi}`,
+              entity.doi,
+              'dls-investigations-card-doi-link'
+            );
+          } else {
+            return '';
+          }
+        },
+        icon: Public,
+        label: t('investigations.doi'),
+        dataKey: 'doi',
+        filterComponent: textFilter,
+      },
+      {
         icon: Assessment,
         label: t('investigations.instrument'),
         dataKey: 'investigationInstruments.instrument.name',
@@ -148,7 +172,7 @@ const BaseDLSVisitsCardView = (
         filterComponent: dateFilter,
       },
     ],
-    [dateFilter, t, textFilter]
+    [dateFilter, doiHandleUrl, t, textFilter]
   );
 
   return (

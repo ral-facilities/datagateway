@@ -16,13 +16,22 @@ import { queryCacheConfig } from './queryClientSettingsUpdater.component';
 import type { StateType } from './state/app.types';
 import { initialState } from './state/reducers/dgcommon.reducer';
 
-failOnConsole();
+failOnConsole({
+  allowMessage: (message) => {
+    // first should be resolved by MUIv6 upgrade, second by MUI9.4 upgrade
+    return /loadingPosition="start" should be used in combination with startIcon|You are providing a disabled `button` child to the Tooltip component/.test(
+      message
+    );
+  },
+});
 
 vi.setConfig({ testTimeout: 20_000 });
 
 // see https://github.com/testing-library/react-testing-library/issues/1197
 // and https://github.com/testing-library/user-event/issues/1115
 vi.stubGlobal('jest', { advanceTimersByTime: vi.advanceTimersByTime.bind(vi) });
+
+window.scrollTo = vi.fn();
 
 // Add in ResizeObserver as it's not in jsdom's environment
 vi.stubGlobal(
@@ -97,6 +106,7 @@ export const createReactQueryWrapper = (
         downloadApiUrl: 'https://example.com/topcat',
         dataCiteUrl: 'https://example.com/datacite',
         doiMinterUrl: 'https://example.com/doi-minter',
+        rorApiUrl: 'https://example.com/ror',
       },
     },
   };

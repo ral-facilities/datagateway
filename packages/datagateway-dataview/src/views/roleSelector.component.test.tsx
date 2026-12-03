@@ -106,9 +106,11 @@ describe('Role Selector', () => {
         params,
       })
     );
-    expect(vi.mocked(axios.get).mock.calls[0][1]?.params.toString()).toBe(
-      params.toString()
-    );
+    expect(
+      (
+        vi.mocked(axios.get).mock.calls[0][1]?.params as URLSearchParams
+      ).toString()
+    ).toBe(params.toString());
 
     await user.click(
       await screen.findByRole('combobox', {
