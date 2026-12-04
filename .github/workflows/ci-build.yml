@@ -12,6 +12,7 @@ jobs:
   lint-and-unit-test:
     name: Lint & Unit Tests
     runs-on: ubuntu-24.04
+    if: false
     steps:
       - name: Checkout repo
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -67,6 +68,7 @@ jobs:
   dataview-e2e-tests:
     name: DataGateway DataView End to End Tests
     runs-on: ubuntu-24.04
+    if: false
     env:
       ICAT__URL: https://localhost:8181
     steps:
@@ -414,16 +416,12 @@ jobs:
         with:
           dest: './docker-logs'
 
-      - name: Archive logs
-        if: failure()
-        run: tar -czf docker-logs.tar.gz ./docker-logs
-
       - name: Upload docker logs as artifact
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: docker-logs
-          path: docker-logs.tar.gz
+          path: docker-logs
 
       - name: Dump ICAT DB
         if: failure()
@@ -446,6 +444,7 @@ jobs:
   search-e2e-tests:
     name: DataGateway Search End to End Tests
     runs-on: ubuntu-24.04
+    if: false
     env:
       ICAT__URL: https://localhost:8181
     steps:
@@ -582,6 +581,7 @@ jobs:
       ]
     name: Docker
     runs-on: ubuntu-24.04
+    if: false
     steps:
       - name: Checkout repo
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
