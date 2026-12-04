@@ -408,6 +408,41 @@ jobs:
           name: Download-Screenshots
           path: packages/datagateway-download/cypress/screenshots
 
+      - name: Collect Docker logs to files
+        if: failure()
+        uses: step-security/gh-docker-logs@v2
+        with:
+          dest: './docker-logs'
+
+      - name: Archive logs
+        if: failure()
+        run: tar -czf docker-logs.tar.gz ./docker-logs
+
+      - name: Upload docker logs as artifact
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-logs
+          path: docker-logs.tar.gz
+
+      - name: Dump ICAT DB
+        if: failure()
+        run: mariadb-dump icatdb --user ${{ secrets.ICAT_DB_USERNAME }} --password=${{ secrets.ICAT_DB_PASSWORD }} > ./icat-db-dump.sql
+
+      - name: Upload ICAT DB dump as artifact
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: icat-db-dump
+          path: icat-db-dump.sql
+
+      - name: Upload icat.server logs as artifact
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: icat.log
+          path: /home/runner/logs/icat.log
+
   search-e2e-tests:
     name: DataGateway Search End to End Tests
     runs-on: ubuntu-24.04
