@@ -33,6 +33,7 @@ export interface DOISettings {
   dataCiteUrl?: string;
   doiHandleUrl?: string;
   bioportalUrl?: string;
+  rorApiUrl?: string;
 }
 
 export type DataviewSearchCommonSettings = CommonSettings & {
@@ -251,15 +252,28 @@ export interface DataPublication {
   type?: DataPublicationType;
   relatedItems?: RelatedItem[];
   dates?: DataPublicationDate[];
+  fundingReferences?: DataPublicationFunding[];
+}
+
+export interface DataPublicationFunding {
+  dataPublication: DataPublication;
+  funding: FundingReference;
+}
+
+export interface FundingReference {
+  funderName: string;
+  funderIdentifier?: string;
+  awardTitle?: string;
+  awardNumber: string;
+  acknowledgement?: string;
 }
 
 /** The related identifier type that gets used in the related identifier picker component & what is sent to the doi minter api */
 export type RelatedIdentifier = Pick<
   RelatedItem,
-  'title' | 'fullReference' | 'identifier'
+  'identifier' | 'relatedItemType'
 > & {
   relationType: DOIRelationType | '';
-  relatedItemType?: DOIResourceType;
   relatedIdentifierType: DOIIdentifierType;
 };
 
@@ -419,6 +433,7 @@ export interface SearchResultSource {
   'investigation.startDate'?: number;
   'facility.name'?: string;
   'facility.id'?: number;
+  'type.name'?: string;
 }
 
 export type ICATEntity =
@@ -507,6 +522,12 @@ export type ViewsType = 'table' | 'card' | null;
 
 export type DOIViewType = 'user' | 'session' | 'all';
 
+export interface DOIType {
+  view: DOIViewType;
+  open?: boolean;
+  pi?: boolean;
+}
+
 export interface QueryParams {
   sort: SortType;
   filters: FiltersType;
@@ -522,7 +543,14 @@ export interface QueryParams {
   endDate: Date | null;
   currentTab: string;
   restrict: boolean;
-  doiType: { view: DOIViewType; open?: boolean; pi?: boolean } | null;
+  doiType: DOIType | null;
+}
+
+export interface ROR {
+  id: string;
+  names: [
+    { value: string; types: ('acronym' | 'alias' | 'label' | 'ror_display')[] },
+  ];
 }
 
 export enum ContributorType {
@@ -648,6 +676,7 @@ export interface DOIMetadata {
   creators?: { username: string; contributor_type: ContributorType }[];
   related_items: RelatedIdentifier[];
   subjects: DOISubject[];
+  funding_references?: DOIFundingReference[];
 }
 
 export interface DOICreator {
@@ -701,6 +730,16 @@ export interface DOISubject {
   classificationCode?: string | null;
 }
 
+export interface DOIFundingReference {
+  funderName: string;
+  funderIdentifier?: string | null;
+  funderIdentifierType?: string | null;
+  schemeUri?: string | null;
+  awardUri?: string | null;
+  awardTitle?: string | null;
+  awardNumber: string;
+}
+
 export interface DataCiteDOI {
   id: string;
   type: string;
@@ -744,6 +783,7 @@ export interface DataciteMetadata {
     };
   }[];
   fundingReferences: FundingReference[];
+  fundingReferences: DOIFundingReference[];
   url: string;
   identifiers: {
     identifier: string;

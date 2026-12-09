@@ -136,11 +136,16 @@ describe('DLS - User Generated Data Publication Landing', () => {
     cy.contains('Username').parent().find('input').type('Michael222');
     cy.contains('button', 'Add Creator').click();
 
-    // DOI from https://support.datacite.org/docs/testing-guide
+    // related identifiers should not be expanded at first
+    cy.contains('Identifier (e.g. DOI, URL)').should('not.be.visible');
+    // expand panel
+    cy.contains('Related Identifiers').click();
+    cy.contains('Identifier (e.g. DOI, URL)').should('be.visible');
+    // DOI from https://support.datacite.org/docs/api-get-doi
     cy.contains('Identifier (e.g. DOI, URL)')
       .parent()
       .find('input')
-      .type('10.17596/w76y-4s92');
+      .type('10.14454/qdd3-ps68');
     cy.contains('button', 'Add DOI').click();
     cy.contains('label', 'Resource Type').parent().click();
     cy.contains('Journal').click();
@@ -184,6 +189,9 @@ describe('DLS - User Generated Data Publication Landing', () => {
     cy.findByRole('cell', { name: 'borrmann effect', timeout: 10_000 }).click();
     cy.findByRole('button', { name: 'Confirm' }).click();
 
+    // add a funder
+    cy.findByRole('combobox', { name: 'Funders' }).type('Inno{enter}');
+
     // edit content
     cy.contains('Datafiles').click();
     cy.get('[aria-label="Edit data"]').click();
@@ -209,7 +217,7 @@ describe('DLS - User Generated Data Publication Landing', () => {
       'Value URI: http://purl.org/pan-science/PaNET/PaNET01325'
     ).should('exist');
 
-    cy.contains('div', 'Identifier: 10.17596/w76y-4s92')
+    cy.contains('div', 'Identifier: 10.14454/qdd3-ps68')
       .as('relatedDOI')
       .should('exist');
     cy.get('@relatedDOI')
@@ -221,6 +229,8 @@ describe('DLS - User Generated Data Publication Landing', () => {
       .contains('Resource Type: Journal')
       .should('exist');
     cy.get('@relatedDOI').parent().contains('Type: DOI').should('exist');
+
+    cy.contains('Funder name: Innovate UK').should('be.visible');
 
     cy.contains('button', 'Generate DOI').click();
 
@@ -235,6 +245,7 @@ describe('DLS - User Generated Data Publication Landing', () => {
     cy.contains('a', 'borrmann effect').should('be.visible');
     cy.contains('subject1').should('be.visible');
     cy.contains('sample1').should('be.visible');
+    cy.contains('Innovate UK').should('be.visible');
 
     cy.get('[data-testid="landing-dataPublication-pid-link"]')
       .first()

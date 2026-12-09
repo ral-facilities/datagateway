@@ -23,6 +23,7 @@ import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useCheckUser } from '../api/dois';
 import { ContributorType, User } from '../app.types';
+import { StyledTooltip } from '../arrowtooltip.component';
 import { readSciGatewayToken } from '../parseTokens';
 
 export type ContributorUser = User & {
@@ -161,30 +162,15 @@ const CreatorsAndContributors: React.FC<CreatorsAndContributorsProps> = (
             </Tooltip>
           </Grid>
         </Grid>
-        <Grid
-          container
-          item
-          spacing={1}
-          alignItems="center"
-          sx={{
-            marginBottom: usernameError.length > 0 ? 2 : 0,
-          }}
-        >
+        <Grid container item spacing={1} alignItems="center">
           <Grid item xs>
             <TextField
               label={t('DOIGenerationForm.username')}
               required
               fullWidth
-              error={usernameError.length > 0}
-              helperText={usernameError.length > 0 ? usernameError : ''}
+              error={usernameError !== ''}
+              helperText={usernameError}
               color="secondary"
-              sx={{
-                // this CSS makes it so that the helperText doesn't mess with the button alignment
-                '& .MuiFormHelperText-root': {
-                  position: 'absolute',
-                  bottom: '-1.5rem',
-                },
-              }}
               InputProps={{
                 sx: {
                   backgroundColor: 'background.default',
@@ -198,25 +184,46 @@ const CreatorsAndContributors: React.FC<CreatorsAndContributorsProps> = (
               disabled={disabled}
             />
           </Grid>
-          <Grid container item spacing={1} xs="auto">
+          <Grid
+            container
+            item
+            spacing={1}
+            xs="auto"
+            alignSelf="start"
+            mt={0.25}
+          >
             <Grid item>
-              <Button
-                variant="contained"
-                onClick={handleAddCreatorOrContributorClick(true)}
-                disabled={selectedUsers.length === 0 || disabled}
+              <StyledTooltip
+                title={t('DOIGenerationForm.add_creator_tooltip', {
+                  defaultValue: undefined,
+                })}
+                describeChild
               >
-                {t('DOIGenerationForm.add_creator')}
-              </Button>
+                <Button
+                  variant="contained"
+                  onClick={handleAddCreatorOrContributorClick(true)}
+                  disabled={selectedUsers.length === 0 || disabled}
+                >
+                  {t('DOIGenerationForm.add_creator')}
+                </Button>
+              </StyledTooltip>
             </Grid>
             {disableContributors !== true && (
               <Grid item>
-                <Button
-                  variant="contained"
-                  onClick={handleAddCreatorOrContributorClick(false)}
-                  disabled={selectedUsers.length === 0 || disabled}
+                <StyledTooltip
+                  title={t('DOIGenerationForm.add_contributor_tooltip', {
+                    defaultValue: undefined,
+                  })}
+                  describeChild
                 >
-                  {t('DOIGenerationForm.add_contributor')}
-                </Button>
+                  <Button
+                    variant="contained"
+                    onClick={handleAddCreatorOrContributorClick(false)}
+                    disabled={selectedUsers.length === 0 || disabled}
+                  >
+                    {t('DOIGenerationForm.add_contributor')}
+                  </Button>
+                </StyledTooltip>
               </Grid>
             )}
           </Grid>

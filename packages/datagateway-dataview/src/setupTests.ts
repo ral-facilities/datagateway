@@ -12,7 +12,14 @@ import { initialState as dgDataViewInitialState } from './state/reducers/dgdatav
 
 global.Blob = BlobPolyfill as typeof global.Blob;
 
-failOnConsole();
+failOnConsole({
+  allowMessage: (message) => {
+    // first should be resolved by MUIv6 upgrade, second by MUI9.4 upgrade
+    return /loadingPosition="start" should be used in combination with startIcon|You are providing a disabled `button` child to the Tooltip component/.test(
+      message
+    );
+  },
+});
 
 vi.setConfig({ testTimeout: 20_000 });
 
@@ -37,6 +44,8 @@ vi.stubGlobal(
 if (typeof window.URL.createObjectURL === 'undefined') {
   Object.defineProperty(window.URL, 'createObjectURL', { value: noOp });
 }
+
+window.scrollTo = vi.fn();
 
 // these are used for testing async actions
 export let actions: Action[] = [];

@@ -5,7 +5,6 @@ import {
   Investigation,
   MicroFrontendId,
 } from '../../app.types';
-import { DlsDatasetDetailsPanelTab } from '../../detailsPanels/dls/datasetDetailsPanel.component';
 import { DlsVisitDetailsPanelTab } from '../../detailsPanels/dls/visitDetailsPanel.component';
 import type { IsisDatafileDetailsPanelTab } from '../../detailsPanels/isis/datafileDetailsPanel.component';
 import type { IsisDatasetDetailsPanelTab } from '../../detailsPanels/isis/datasetDetailsPanel.component';
@@ -20,6 +19,7 @@ export const RegisterRouteType = `${CustomFrontendMessageType}:register_route`;
 export const RequestPluginRerenderType = `${CustomFrontendMessageType}:plugin_rerender`;
 export const SendThemeOptionsType = `${CustomFrontendMessageType}:send_themeoptions`;
 export const BroadcastSignOutType = `${CustomFrontendMessageType}:signout`;
+export const ResetPluginScrollType = `${CustomFrontendMessageType}:reset_plugin_scroll`;
 
 // internal actions
 export const ConfigureFacilityNameType =
@@ -79,6 +79,7 @@ export interface URLs {
   dataCiteUrl?: string;
   doiHandleUrl: string;
   bioportalUrl?: string;
+  rorApiUrl?: string;
 }
 
 export interface PluginRoute {
@@ -121,14 +122,6 @@ export interface IsisInstrumentDetailsPanelChangeTabPayload {
 export interface IsisInvestigationDetailsPanelChangeTabPayload {
   investigationId: Investigation['id'];
   newTab: IsisInvestigationDetailsPanelTab;
-}
-
-/**
- * Payload for the DLS dataset details panel change tab action.
- */
-export interface DlsDatasetDetailsPanelChangeTabPayload {
-  datasetId: Dataset['id'];
-  newTab: DlsDatasetDetailsPanelTab;
 }
 
 export interface DlsVisitDetailsPanelChangeTabPayload {

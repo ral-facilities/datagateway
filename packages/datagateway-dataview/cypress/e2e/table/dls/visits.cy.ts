@@ -28,6 +28,20 @@ describe('DLS - Visits Table', () => {
     );
   });
 
+  it('should have the correct url for the DOI link', () => {
+    cy.get('[data-testid="dls-investigations-table-doi-link"]')
+      .first()
+      .then(($doi) => {
+        const doi = $doi.text();
+
+        const url = `${Cypress.expose('doiHandleUrl')}/${doi}`;
+
+        cy.get('[data-testid="dls-investigations-table-doi-link"]')
+          .first()
+          .should('have.attr', 'href', url);
+      });
+  });
+
   // Lazy loading can't be tested on this table at the moment since there is only 1 investigation.
   it.skip('should be able to scroll down and load more rows', () => {
     cy.get('[aria-rowcount="50"]').should('exist');
@@ -111,7 +125,7 @@ describe('DLS - Visits Table', () => {
   });
 
   it('should be able to view details & also able to hide the panel', () => {
-    cy.intercept('**/queue/allowed?*').as('queueAllowed');
+    cy.intercept('**/allowed?*').as('queueAllowed');
     cy.get('[aria-label="Show details"]').first().click();
 
     cy.get('#details-panel').should('be.visible');
@@ -147,7 +161,15 @@ describe('DLS - Visits Table', () => {
 
 describe('DLS - visit restore button', () => {
   beforeEach(() => {
-    cy.login({ username: 'root', password: 'pw', mechanism: 'simple' });
+    // login as an InvestigationUser as they have permission in the default run.properties
+    cy.login(
+      {
+        username: 'Chris481',
+        password: 'pw',
+        mechanism: 'simple',
+      },
+      'Chris481'
+    );
     cy.intercept('**/investigations?*').as('investigations');
     cy.intercept('**/investigations/count?*').as('investigationsCount');
 

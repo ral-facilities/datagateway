@@ -11,6 +11,7 @@ import { useSelector } from 'react-redux';
 import {
   BioPortalTerm,
   DOIDraftVersionResponse,
+  DOIFundingReference,
   DOIIdentifierType,
   DOIMetadata,
   DOIResponse,
@@ -18,6 +19,7 @@ import {
   DataCiteResponse,
   DownloadCartItem,
   MicroFrontendId,
+  ROR,
   RelatedIdentifier,
   User,
 } from '../app.types';
@@ -187,20 +189,85 @@ export const useDOI = (
 };
 
 /**
+ * Check a DOI exists
+ * @param doi The DOI to fetch metadata for
+ */
+export const checkDOI = (
+  doi: string
+): Promise<{ DOI: string; RA?: string; status?: string }> => {
+  return axios.get(`https://doi.org/doiRA/${doi}`).then((response) => {
+    const doi = response.data[0];
+    if (typeof doi.RA === 'undefined') {
+      throw new Error(doi.status ?? 'Invalid DOI', { cause: 'Invalid DOI' });
+    } else {
+      return doi;
+    }
+  });
+};
+
+/**
  * Checks whether a DOI is valid and returns the DOI metadata
  * @param doi The DOI that we're checking
  * @returns the {@link RelatedIdentifier} that matches the username, or 404
  */
 export const useCheckDOI = (
-  doi: string,
-  dataCiteUrl: string | undefined
-): UseQueryResult<RelatedIdentifier, AxiosError> => {
+  doi: string
+): UseQueryResult<RelatedIdentifier, Error | AxiosError> => {
   const queryClient = useQueryClient();
   const opts = queryClient.getDefaultOptions();
   const retries =
     typeof opts?.queries?.retry === 'number' ? opts.queries.retry : 3;
 
-  return useQuery(['checkDOI', doi], () => fetchDOI(doi, dataCiteUrl), {
+  const doiProxyRegex =
+    /^https?:\/\/(?:www\.)?(?:(?:dx\.)?doi\.org|hdl\.handle\.net|handle\.test\.datacite\.org\/)\//;
+
+  const doiIdentifier = doi?.replace(doiProxyRegex, '');
+
+  return useQuery(['checkDOI', doiIdentifier], () => checkDOI(doiIdentifier), {
+    retry: (failureCount: number, error: Error | AxiosError) => {
+      if (
+        // DOI is invalid - don't retry as this is a correct response from the server
+        error.cause === 'Invalid DOI' ||
+        failureCount >= retries
+      )
+        return false;
+      return true;
+    },
+    select: (doi) => ({
+      identifier: doi.DOI,
+      relatedIdentifierType: DOIIdentifierType.DOI,
+      relationType: '',
+    }),
+    // set enabled false to only fetch on demand when the add creator button is pressed
+    enabled: false,
+    cacheTime: 0,
+  });
+};
+
+/**
+ * Retrieve metadata for an ROR
+ * @param ror The ROR to fetch metadata for
+ */
+export const fetchROR = async (ror: string, rorApiUrl: string | undefined) =>
+  (await axios.get<ROR>(`${rorApiUrl}/${ror}`)).data;
+
+/**
+ * Checks whether an ROR is valid and returns the ROR metadata
+ * @param ror The ROR that we're checking
+ * @returns the ror that matches, or 404
+ */
+export const useCheckROR = (
+  ror: string,
+  rorApiUrl: string | undefined
+): UseQueryResult<ROR, AxiosError> => {
+  const queryClient = useQueryClient();
+  const opts = queryClient.getDefaultOptions();
+  const retries =
+    typeof opts?.queries?.retry === 'number' ? opts.queries.retry : 3;
+
+  return useQuery({
+    queryKey: ['checkROR', ror],
+    queryFn: () => fetchROR(ror, rorApiUrl),
     retry: (failureCount: number, error: AxiosError) => {
       if (
         // DOI is invalid - don't retry as this is a correct response from the server
@@ -210,17 +277,33 @@ export const useCheckDOI = (
         return false;
       return true;
     },
-    select: (doi) => ({
-      title: doi.attributes.titles[0].title,
-      identifier: doi.attributes.doi,
-      relatedIdentifierType: DOIIdentifierType.DOI,
-      relationType: '',
-    }),
-    // set enabled false to only fetch on demand when the add creator button is pressed
+    // set enabled false to only fetch on demand when the validate ror button is pressed
     enabled: false,
     cacheTime: 0,
   });
 };
+
+/**
+ * Given a URL to a JSON file with a list of funder name strings or {@link DOIFundingReference}
+ * returns the list of funders as a list of {@link DOIFundingReference}, converting a string list
+ * into {@link DOIFundingReference} with awardNumber set to ":unas"
+ * @param fundersUrl The URL to query
+ * @returns a list of {@link DOIFundingReference}
+ */
+export const useFunders = (fundersUrl: string) =>
+  useQuery({
+    queryKey: ['funders'],
+    queryFn: async () =>
+      (await axios.get<(string | DOIFundingReference)[]>(fundersUrl)).data,
+    select: (data) =>
+      data.map((fundingReference) =>
+        typeof fundingReference === 'string'
+          ? { funderName: fundingReference, awardNumber: ':unas' }
+          : typeof fundingReference.awardNumber === 'undefined'
+            ? { ...fundingReference, awardNumber: ':unas' }
+            : fundingReference
+      ),
+  });
 
 /**
  * Create a draft of a new version DOI based on an existing concept DOI
