@@ -166,12 +166,12 @@ const DLSMyDataTable = (): React.ReactElement => {
       {
         icon: Assessment,
         label: t('investigations.instrument'),
-        dataKey: 'investigationInstruments.instrument.fullName',
+        dataKey: 'investigationInstruments.instrument.name',
         cellContentRenderer: (cellProps: TableCellProps) => {
           const investigationData = cellProps.rowData as Investigation;
           if (investigationData?.investigationInstruments?.[0]?.instrument) {
             return investigationData.investigationInstruments[0].instrument
-              .fullName;
+              .name;
           } else {
             return '';
           }
