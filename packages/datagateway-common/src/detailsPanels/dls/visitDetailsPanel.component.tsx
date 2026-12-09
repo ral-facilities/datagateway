@@ -35,7 +35,8 @@ export type DlsVisitDetailsPanelTab =
   | 'users'
   | 'samples'
   | 'publications'
-  | 'parameters';
+  | 'parameters'
+  | 'funders';
 
 const VisitDetailsPanel = (
   props: VisitDetailsPanelProps
@@ -152,6 +153,12 @@ const VisitDetailsPanel = (
             value="publications"
           />
         )}
+        <Tab
+          id="funding-reference-tab"
+          aria-controls="funding-reference-panel"
+          label={t('investigations.details.funding_references.label')}
+          value="funders"
+        />
       </Tabs>
       <div
         id="visit-details-panel"
@@ -387,6 +394,39 @@ const VisitDetailsPanel = (
               <Typography data-testid="visit-details-panel-no-publications">
                 <b>
                   {t('investigations.details.publications.no_publications')}
+                </b>
+              </Typography>
+            )}
+          </StyledGrid>
+        </div>
+      )}
+      {investigationData && (
+        <div
+          id="funding-reference-panel"
+          aria-labelledby="funding-reference-tab"
+          role="tabpanel"
+          hidden={selectedTab !== 'funders'}
+        >
+          <StyledGrid container direction="column">
+            <Typography variant="overline">
+              {t('investigations.details.funding_references.label')}
+            </Typography>
+            {investigationData.fundingReferences &&
+            investigationData.fundingReferences.length > 0 ? (
+              investigationData.fundingReferences.map((fundingReference) => (
+                <Grid key={fundingReference.funderIdentifier} item xs>
+                  <Typography>
+                    <b>{fundingReference.funderName}</b>
+                    {` (${fundingReference.funderIdentifier})`}
+                  </Typography>
+                </Grid>
+              ))
+            ) : (
+              <Typography data-testid="visit-details-panel-no-funders">
+                <b>
+                  {t(
+                    'investigations.details.funding_references.no_funding_references'
+                  )}
                 </b>
               </Typography>
             )}

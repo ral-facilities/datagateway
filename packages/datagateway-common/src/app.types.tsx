@@ -61,6 +61,7 @@ export interface Investigation {
   samples?: Sample[];
   parameters?: DatafileParameter[];
   publications?: Publication[];
+  fundingReferences?: FundingReference[];
   facility?: Facility;
   datasets?: Dataset[];
   type?: InvestigationType;
@@ -148,6 +149,16 @@ interface SampleType {
 export interface Publication {
   id: number;
   fullReference: string;
+}
+
+export interface FundingReference {
+  funderName: string;
+  funderIdentifier: string | null;
+  funderIdentifierType: string | null;
+  schemeUri: string | null;
+  awardUri: string | null;
+  awardTitle: string | null;
+  awardNumber: string;
 }
 
 export interface InvestigationFacilityCycle {
@@ -732,15 +743,7 @@ export interface DataciteMetadata {
       pointLongitude: number | null;
     };
   }[];
-  fundingReferences: {
-    funderName: string;
-    funderIdentifier: string | null;
-    funderIdentifierType: string | null;
-    schemeUri: string | null;
-    awardUri: string | null;
-    awardTitle: string | null;
-    awardNumber: string;
-  }[];
+  fundingReferences: FundingReference[];
   url: string;
   identifiers: {
     identifier: string;
