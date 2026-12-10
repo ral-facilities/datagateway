@@ -187,6 +187,20 @@ describe('Visit details panel component', () => {
       },
     ];
 
+    rowData.fundingReferences = [
+      {
+        funderName: 'Test funder',
+        funderIdentifier: 'Test funder identifier',
+        awardTitle: 'Test award title',
+        awardNumber: 'Test award number',
+      },
+      {
+        funderName: 'UKRI',
+        funderIdentifier: 'UKRI-001',
+        awardNumber: '2059',
+      },
+    ];
+
     const { asFragment } = renderComponent({ rowData });
 
     expect(

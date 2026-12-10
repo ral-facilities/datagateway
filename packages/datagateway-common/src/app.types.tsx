@@ -154,8 +154,8 @@ export interface Publication {
 
 export interface FundingReference {
   funderName: string;
-  funderIdentifier: string | null;
-  funderIdentifierType: string | null;
+  funderIdentifier?: string | null;
+  funderIdentifierType?: string | null;
   schemeUri?: string | null;
   awardUri?: string | null;
   awardTitle?: string | null;
