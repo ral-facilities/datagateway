@@ -513,6 +513,7 @@ const DOIMetadataConfirmation: React.FC<DOIMetadataConfirmationProps> = (
         <Grid item sx={{ bgcolor: 'background.default' }}>
           <LoadingButton
             variant="outlined"
+            color="secondary"
             onClick={onBackClick}
             startIcon={<ArrowBack />}
             loadingPosition="start"
