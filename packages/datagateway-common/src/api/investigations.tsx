@@ -80,7 +80,7 @@ export const useInvestigationsPaginated = (
         results: number;
       },
       AdditionalFilters?,
-      boolean?
+      boolean?,
     ]
   >(
     [
@@ -218,6 +218,7 @@ export const useInvestigationDetails = (
       { samples: 'type' },
       { parameters: 'type' },
       'publications',
+      'fundingReferences',
     ]),
   });
 };

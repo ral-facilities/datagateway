@@ -260,14 +260,6 @@ export interface DataPublicationFunding {
   funding: FundingReference;
 }
 
-export interface FundingReference {
-  funderName: string;
-  funderIdentifier?: string;
-  awardTitle?: string;
-  awardNumber: string;
-  acknowledgement?: string;
-}
-
 /** The related identifier type that gets used in the related identifier picker component & what is sent to the doi minter api */
 export type RelatedIdentifier = Pick<
   RelatedItem,
@@ -783,7 +775,6 @@ export interface DataciteMetadata {
     };
   }[];
   fundingReferences: FundingReference[];
-  fundingReferences: DOIFundingReference[];
   url: string;
   identifiers: {
     identifier: string;

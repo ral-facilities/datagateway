@@ -153,12 +153,14 @@ const VisitDetailsPanel = (
             value="publications"
           />
         )}
-        <Tab
-          id="funding-reference-tab"
-          aria-controls="funding-reference-panel"
-          label={t('investigations.details.funding_references.label')}
-          value="funders"
-        />
+        {investigationData.fundingReferences && (
+          <Tab
+            id="funding-reference-tab"
+            aria-controls="funding-reference-panel"
+            label={t('investigations.details.funding_references.label')}
+            value="funders"
+          />
+        )}
       </Tabs>
       <div
         id="visit-details-panel"
@@ -400,7 +402,7 @@ const VisitDetailsPanel = (
           </StyledGrid>
         </div>
       )}
-      {investigationData && (
+      {investigationData.fundingReferences && (
         <div
           id="funding-reference-panel"
           aria-labelledby="funding-reference-tab"
@@ -411,8 +413,7 @@ const VisitDetailsPanel = (
             <Typography variant="overline">
               {t('investigations.details.funding_references.label')}
             </Typography>
-            {investigationData.fundingReferences &&
-            investigationData.fundingReferences.length > 0 ? (
+            {investigationData.fundingReferences.length > 0 ? (
               investigationData.fundingReferences.map((fundingReference) => (
                 <Grid key={fundingReference.funderIdentifier} item xs>
                   <Typography>
