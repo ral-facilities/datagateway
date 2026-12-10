@@ -30,7 +30,7 @@ RUN set -eux; \
     yarn build;
 
 # Run stage
-FROM httpd:2.4.71-alpine@sha256:1552368e778f980c8efecc72dbe224ce3bdb6d79fa15c622bfd1f19ee0912cbc
+FROM httpd:2.4.72-alpine@sha256:e69c8b2d4380e31900c8ddf997d21941db2c05ce5c09a55c427738982a03c8e4
 
 WORKDIR /usr/local/apache2/htdocs
 
