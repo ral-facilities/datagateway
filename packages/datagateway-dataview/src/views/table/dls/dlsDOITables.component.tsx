@@ -199,7 +199,7 @@ export const DLSMyDOIsTable = (): React.ReactElement => {
         'users.orderKey': { eq: '0' },
       }),
     });
-  else if (doiType?.pi === false)
+  else if (doiType?.pi === false || doiType?.pi === 'undefined')
     params.push({
       filterType: 'where',
       filterValue: JSON.stringify({
