@@ -200,7 +200,7 @@ const CreatorsAndContributors: React.FC<CreatorsAndContributorsProps> = (
                 describeChild
               >
                 <Button
-                  variant="contained"
+                  variant="outlined"
                   onClick={handleAddCreatorOrContributorClick(true)}
                   disabled={selectedUsers.length === 0 || disabled}
                 >
@@ -217,7 +217,7 @@ const CreatorsAndContributors: React.FC<CreatorsAndContributorsProps> = (
                   describeChild
                 >
                   <Button
-                    variant="contained"
+                    variant="outlined"
                     onClick={handleAddCreatorOrContributorClick(false)}
                     disabled={selectedUsers.length === 0 || disabled}
                   >
