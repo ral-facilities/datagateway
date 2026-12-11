@@ -62,6 +62,7 @@ export interface Investigation {
   samples?: Sample[];
   parameters?: DatafileParameter[];
   publications?: Publication[];
+  fundingReferences?: FundingReference[];
   facility?: Facility;
   datasets?: Dataset[];
   type?: InvestigationType;
@@ -149,6 +150,16 @@ interface SampleType {
 export interface Publication {
   id: number;
   fullReference: string;
+}
+
+export interface FundingReference {
+  funderName: string;
+  funderIdentifier?: string | null;
+  funderIdentifierType?: string | null;
+  schemeUri?: string | null;
+  awardUri?: string | null;
+  awardTitle?: string | null;
+  awardNumber: string;
 }
 
 export interface InvestigationFacilityCycle {
@@ -247,14 +258,6 @@ export interface DataPublication {
 export interface DataPublicationFunding {
   dataPublication: DataPublication;
   funding: FundingReference;
-}
-
-export interface FundingReference {
-  funderName: string;
-  funderIdentifier?: string;
-  awardTitle?: string;
-  awardNumber: string;
-  acknowledgement?: string;
 }
 
 /** The related identifier type that gets used in the related identifier picker component & what is sent to the doi minter api */
@@ -771,7 +774,7 @@ export interface DataciteMetadata {
       pointLongitude: number | null;
     };
   }[];
-  fundingReferences: DOIFundingReference[];
+  fundingReferences: FundingReference[];
   url: string;
   identifiers: {
     identifier: string;

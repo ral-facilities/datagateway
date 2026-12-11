@@ -491,6 +491,7 @@ describe('investigation api functions', () => {
           { samples: 'type' },
           { parameters: 'type' },
           'publications',
+          'fundingReferences',
         ])
       );
 
