@@ -88,7 +88,6 @@ describe('DLS MyData table component', () => {
             instrument: {
               id: 3,
               name: 'LARMOR',
-              fullName: 'LARMORLARMOR',
             },
           },
         ],
@@ -196,7 +195,7 @@ describe('DLS MyData table component', () => {
         findCellInRow(row, {
           columnIndex: await findColumnIndexByName('investigations.instrument'),
         })
-      ).getByText('LARMORLARMOR')
+      ).getByText('LARMOR')
     ).toBeInTheDocument();
     expect(
       within(
