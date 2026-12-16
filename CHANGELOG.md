@@ -1,5 +1,37 @@
 # Changelog
 
+## [v4.0.1](https://github.com/ral-facilities/datagateway/tree/v4.0.1) (2026-12-16)
+
+## What's Changed
+
+### Features
+
+* Change outlined button to use secondary colour to ensure enough contrast in dark mode by @louise-davies in https://github.com/ral-facilities/datagateway/pull/2087
+* Switch DLS My Data table to use instrument.name & remove text filter from fileSize column by @louise-davies in https://github.com/ral-facilities/datagateway/pull/2088
+
+### Dependencies
+
+* Bump ws from 8.21.0 to 8.23.1 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/2078
+* Bump cross-spawn from 7.0.6 to 7.1.2 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/2079
+* Bump body-parser from 1.20.6 to 1.20.9 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/2065
+* Update dependency i18next-http-backend to v4.0.4 [SECURITY] by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/2047
+* Update actions/checkout action to v6.1.0 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/1984
+* Update actions/setup-java action to v5.7.0 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/2005
+* Update actions/setup-node action to v6.5.0 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/2083
+* Update actions/setup-python action to v6.3.0 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/2084
+* Update httpd:2.4.71-alpine Docker digest to 1552368 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/2085
+* Update astral-sh/setup-uv action to v8.3.2 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/2086
+* Update Node.js to v24.22.3 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/2062
+* Update httpd Docker tag to v2.4.72 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/2090
+* Update codecov/codecov-action action to v7.1.1 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/2091
+* Update dependency astral-sh/uv to v0.13.14 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/2093
+* Update Node.js to v24.24.0 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/2097
+* Bump semver from 6.3.1 to 6.3.2 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/2098
+* Update httpd:2.4.72-alpine Docker digest to 0cee239 by @renovate[bot] in https://github.com/ral-facilities/datagateway/pull/2096
+* Bump semver from 7.7.4 to 7.8.6 by @dependabot[bot] in https://github.com/ral-facilities/datagateway/pull/2099
+
+**Full Changelog**: https://github.com/ral-facilities/datagateway/compare/v4.0.0...v4.0.1
+
 ## [v4.0.0](https://github.com/ral-facilities/datagateway/tree/v4.0.0) (2026-12-02)
 
 ## What's Changed
