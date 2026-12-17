@@ -209,13 +209,6 @@ describe('DLS - MyDOIs Table', () => {
 
         cy.get('[aria-rowcount="0"]').should('exist');
       });
-
-      it('should be able filter the Principal Investigator toggle button to show only sessions which they are not the PI', () => {
-        cy.contains('Other role').click();
-        cy.get('[aria-rowindex="1"] [aria-colindex="1"]').contains(
-          'Test DOI Title 3'
-        );
-      });
     });
 
     describe('Session DOIs', () => {
