@@ -107,6 +107,12 @@
         "reference_other": "References",
         "no_publications": "No publications"
       },
+      "funding_references": {
+        "label": "Funding References",
+        "funder_one": "Funder",
+        "funder_other": "Funders",
+        "no_funding_references": "No funding references"
+      },
       "type": {
         "id": "Type ID"
       }
