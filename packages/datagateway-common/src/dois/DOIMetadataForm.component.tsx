@@ -1,4 +1,3 @@
-import { Publish } from '@mui/icons-material';
 import LoadingButton from '@mui/lab/LoadingButton';
 import { Grid, TextField, Typography } from '@mui/material';
 import React from 'react';
@@ -210,7 +209,6 @@ const DOIMetadataForm: React.FC<DOIMetadataFormProps> = (props) => {
       <Grid item alignSelf="flex-end">
         <LoadingButton
           variant="contained"
-          startIcon={<Publish />}
           loadingPosition="start"
           loading={mintLoading}
           disabled={

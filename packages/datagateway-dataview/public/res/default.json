@@ -290,12 +290,10 @@
     "all": "All",
     "all_tooltip": null,
     "pi_button_group_aria_label": "Select DOIs where I am",
-    "pi_or_any": "Any role",
-    "pi_or_any_tooltip": null,
+    "any": "Any role",
+    "any_tooltip": null,
     "pi": "Principal Investigator",
-    "pi_tooltip": null,
-    "any": "Other role",
-    "any_tooltip": null
+    "pi_tooltip": null
   },
   "all_doi_table": {
     "type_button_group_aria_label": "Select DOI type",
