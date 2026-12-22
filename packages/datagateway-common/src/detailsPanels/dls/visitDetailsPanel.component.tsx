@@ -35,7 +35,8 @@ export type DlsVisitDetailsPanelTab =
   | 'users'
   | 'samples'
   | 'publications'
-  | 'parameters';
+  | 'parameters'
+  | 'funders';
 
 const VisitDetailsPanel = (
   props: VisitDetailsPanelProps
@@ -150,6 +151,14 @@ const VisitDetailsPanel = (
             aria-controls="visit-publications-panel"
             label={t('investigations.details.publications.label')}
             value="publications"
+          />
+        )}
+        {investigationData.fundingReferences && (
+          <Tab
+            id="funding-reference-tab"
+            aria-controls="funding-reference-panel"
+            label={t('investigations.details.funding_references.label')}
+            value="funders"
           />
         )}
       </Tabs>
@@ -387,6 +396,38 @@ const VisitDetailsPanel = (
               <Typography data-testid="visit-details-panel-no-publications">
                 <b>
                   {t('investigations.details.publications.no_publications')}
+                </b>
+              </Typography>
+            )}
+          </StyledGrid>
+        </div>
+      )}
+      {investigationData.fundingReferences && (
+        <div
+          id="funding-reference-panel"
+          aria-labelledby="funding-reference-tab"
+          role="tabpanel"
+          hidden={selectedTab !== 'funders'}
+        >
+          <StyledGrid container direction="column">
+            <Typography variant="overline">
+              {t('investigations.details.funding_references.label')}
+            </Typography>
+            {investigationData.fundingReferences.length > 0 ? (
+              investigationData.fundingReferences.map((fundingReference) => (
+                <Grid key={fundingReference.funderIdentifier} item xs>
+                  <Typography>
+                    <b>{fundingReference.funderName}</b>
+                    {` (${fundingReference.funderIdentifier})`}
+                  </Typography>
+                </Grid>
+              ))
+            ) : (
+              <Typography data-testid="visit-details-panel-no-funders">
+                <b>
+                  {t(
+                    'investigations.details.funding_references.no_funding_references'
+                  )}
                 </b>
               </Typography>
             )}

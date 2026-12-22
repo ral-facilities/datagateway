@@ -916,6 +916,17 @@ exports[`Visit details panel component > should render user, sample and publicat
           >
             investigations.details.publications.label
           </button>
+          <button
+            aria-controls="funding-reference-panel"
+            aria-selected="false"
+            class="MuiButtonBase-root MuiTab-root MuiTab-textColorSecondary css-1a4cg4j-MuiButtonBase-root-MuiTab-root"
+            id="funding-reference-tab"
+            role="tab"
+            tabindex="-1"
+            type="button"
+          >
+            investigations.details.funding_references.label
+          </button>
         </div>
         <span
           class="MuiTabs-indicator css-11yukd5-MuiTabs-indicator"
@@ -1198,6 +1209,46 @@ exports[`Visit details panel component > should render user, sample and publicat
             <b>
               Test publication
             </b>
+          </p>
+        </div>
+      </div>
+    </div>
+    <div
+      aria-labelledby="funding-reference-tab"
+      hidden=""
+      id="funding-reference-panel"
+      role="tabpanel"
+    >
+      <div
+        class="MuiGrid-root MuiGrid-container MuiGrid-direction-xs-column css-jddpo1-MuiGrid-root"
+      >
+        <span
+          class="MuiTypography-root MuiTypography-overline css-b3fch5-MuiTypography-root"
+        >
+          investigations.details.funding_references.label
+        </span>
+        <div
+          class="MuiGrid-root MuiGrid-item MuiGrid-grid-xs-true css-1vd824g-MuiGrid-root"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body1 css-ahj2mt-MuiTypography-root"
+          >
+            <b>
+              Test funder
+            </b>
+             (Test funder identifier)
+          </p>
+        </div>
+        <div
+          class="MuiGrid-root MuiGrid-item MuiGrid-grid-xs-true css-1vd824g-MuiGrid-root"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body1 css-ahj2mt-MuiTypography-root"
+          >
+            <b>
+              UKRI
+            </b>
+             (UKRI-001)
           </p>
         </div>
       </div>
