@@ -361,7 +361,7 @@ const TechniquesSamplesSubjects: React.FC<{
                 describeChild
               >
                 <Button
-                  variant="contained"
+                  variant="outlined"
                   onClick={() => setIsTechniqueDialogOpen(true)}
                   disabled={disabled}
                 >
@@ -490,7 +490,7 @@ const TechniquesSamplesSubjects: React.FC<{
                 describeChild
               >
                 <Button
-                  variant="contained"
+                  variant="outlined"
                   onClick={() => {
                     if (
                       samplesString.length > 0 &&
@@ -558,7 +558,7 @@ const TechniquesSamplesSubjects: React.FC<{
                 describeChild
               >
                 <Button
-                  variant="contained"
+                  variant="outlined"
                   onClick={() => {
                     if (
                       subjectsString.length > 0 &&

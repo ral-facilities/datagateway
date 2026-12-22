@@ -77,19 +77,13 @@ describe('DOI Type Selector', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', {
-        name: 'my_doi_table.pi_or_any',
+        name: 'my_doi_table.any',
         pressed: true,
       })
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', {
         name: 'my_doi_table.pi',
-        pressed: false,
-      })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', {
-        name: 'my_doi_table.any',
         pressed: false,
       })
     ).toBeInTheDocument();
@@ -157,19 +151,13 @@ describe('DOI Type Selector', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', {
-        name: 'my_doi_table.pi_or_any',
+        name: 'my_doi_table.any',
         pressed: true,
       })
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', {
         name: 'my_doi_table.pi',
-        pressed: false,
-      })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', {
-        name: 'my_doi_table.any',
         pressed: false,
       })
     ).toBeInTheDocument();

@@ -311,7 +311,7 @@ const FundingReferences: React.FC<FundingReferencesProps> = (props) => {
               describeChild
             >
               <Button
-                variant="contained"
+                variant="outlined"
                 onClick={() => setIsRORDialogOpen(true)}
                 disabled={
                   disabled ||

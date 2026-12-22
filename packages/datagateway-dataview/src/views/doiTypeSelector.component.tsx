@@ -153,24 +153,16 @@ const DOITypeSelector = (props: DOITypeSelectorProps): React.ReactElement => {
               size="small"
             >
               <StyledTooltip
-                title={t('my_doi_table.pi_or_any_tooltip')}
+                title={t('my_doi_table.any_tooltip')}
                 describeChild
               >
                 <ToggleButton value={'undefined'} sx={{ p: '3px 7px' }}>
-                  {t('my_doi_table.pi_or_any')}
+                  {t('my_doi_table.any')}
                 </ToggleButton>
               </StyledTooltip>
               <StyledTooltip title={t('my_doi_table.pi_tooltip')} describeChild>
                 <ToggleButton value={true} sx={{ p: '3px 7px' }}>
                   {t('my_doi_table.pi')}
-                </ToggleButton>
-              </StyledTooltip>
-              <StyledTooltip
-                title={t('my_doi_table.any_tooltip')}
-                describeChild
-              >
-                <ToggleButton value={false} sx={{ p: '3px 7px' }}>
-                  {t('my_doi_table.any')}
                 </ToggleButton>
               </StyledTooltip>
             </ToggleButtonGroup>

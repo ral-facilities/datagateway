@@ -206,7 +206,7 @@ const CitationFormatter = (
           aria-label={t(
             'datapublications.details.citation_formatter.copy_citation_arialabel'
           )}
-          variant="contained"
+          variant="outlined"
           color="primary"
           size="small"
           disabled={citation === undefined}
@@ -225,7 +225,7 @@ const CitationFormatter = (
           id={`${
             label ? `${label.replace(/\s/g, '-')}-` : ''
           }citation-formatter-copied-citation`}
-          variant="contained"
+          variant="outlined"
           color="primary"
           size="small"
           startIcon={<Mark size={20} visible={true} />}
