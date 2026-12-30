@@ -158,7 +158,13 @@ const InstrumentDetailsPanel = (
             <Typography>
               <b>
                 {instrumentData.url && instrumentData.url !== 'null' ? (
-                  <Link href={instrumentData.url}>{instrumentData.url}</Link>
+                  <Link
+                    target="_blank"
+                    rel="noopener"
+                    href={instrumentData.url}
+                  >
+                    {instrumentData.url}
+                  </Link>
                 ) : (
                   `${t('instruments.details.url')} not provided`
                 )}

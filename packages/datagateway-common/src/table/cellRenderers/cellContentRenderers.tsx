@@ -88,7 +88,7 @@ export function externalSiteLink(
   testid?: string
 ): React.ReactElement {
   return (
-    <Link href={linkUrl} data-testid={testid}>
+    <Link target="_blank" rel="noopener" href={linkUrl} data-testid={testid}>
       {linkText}
     </Link>
   );

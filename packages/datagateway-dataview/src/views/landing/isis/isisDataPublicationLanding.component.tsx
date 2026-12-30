@@ -339,6 +339,8 @@ const LandingPage = (props: LandingPageProps): React.ReactElement => {
         return (
           entity?.pid && (
             <MuiLink
+              target="_blank"
+              rel="noopener"
               href={`${doiHandleUrl}/${entity.pid}`}
               data-testid="landing-dataPublication-pid-link"
             >

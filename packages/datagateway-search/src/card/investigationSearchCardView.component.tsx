@@ -226,6 +226,8 @@ const InvestigationCardView: React.FC<InvestigationCardProps> = (props) => {
           return (
             entity?.doi && (
               <MuiLink
+                target="_blank"
+                rel="noopener"
                 href={`${doiHandleUrl}/${entity.doi}`}
                 data-testid="investigation-search-card-doi-link"
               >

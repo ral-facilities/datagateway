@@ -100,7 +100,9 @@ const ISISInstrumentsCardView = (
         dataKey: 'url',
         content: function Content(instrument: Instrument) {
           return instrument && instrument.url ? (
-            <Link href={instrument.url}>{instrument.url}</Link>
+            <Link target="_blank" rel="noopener" href={instrument.url}>
+              {instrument.url}
+            </Link>
           ) : (
             ''
           );

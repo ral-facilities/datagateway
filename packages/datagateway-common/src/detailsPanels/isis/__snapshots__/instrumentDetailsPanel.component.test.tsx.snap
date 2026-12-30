@@ -128,6 +128,8 @@ exports[`Instrument details panel component > should gracefully handle Instrumen
               <a
                 class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways css-1xylxj1-MuiTypography-root-MuiLink-root"
                 href="www.example.com"
+                rel="noopener"
+                target="_blank"
               >
                 www.example.com
               </a>
@@ -270,6 +272,8 @@ exports[`Instrument details panel component > should render correctly 1`] = `
               <a
                 class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways css-1xylxj1-MuiTypography-root-MuiLink-root"
                 href="www.example.com"
+                rel="noopener"
+                target="_blank"
               >
                 www.example.com
               </a>
@@ -410,6 +414,8 @@ exports[`Instrument details panel component > should render users tab when prese
               <a
                 class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways css-1xylxj1-MuiTypography-root-MuiLink-root"
                 href="www.example.com"
+                rel="noopener"
+                target="_blank"
               >
                 www.example.com
               </a>

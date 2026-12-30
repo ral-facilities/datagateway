@@ -258,6 +258,8 @@ const NavBar = React.memo(
                           <br />
                           <br />
                           <a
+                            target="_blank"
+                            rel="noopener"
                             href={t('app.open_data_warning.tooltip_link_url')}
                             style={{ color: '#6793FF' }}
                           >

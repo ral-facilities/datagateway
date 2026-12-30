@@ -242,7 +242,9 @@ exports[`Home page component > homepage renders correctly 1`] = `
                     class="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-colorPrimary MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-colorPrimary css-1m6sz6p-MuiButtonBase-root-MuiButton-root"
                     data-testid="facility-button"
                     href="home_page.facility.link"
+                    rel="noopener"
                     tabindex="0"
+                    target="_blank"
                   >
                     home_page.facility.button
                     <span
