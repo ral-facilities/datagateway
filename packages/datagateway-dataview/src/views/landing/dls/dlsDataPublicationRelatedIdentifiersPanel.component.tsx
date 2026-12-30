@@ -78,7 +78,13 @@ const DLSDataPublicationRelatedIdentifiersPanel: React.FC<
                         testId="landing-dataPublication-pid-link"
                       />
                     ) : relatedIdentifierType === DOIIdentifierType.URL ? (
-                      <Link href={relatedIdentifier}>{relatedIdentifier}</Link>
+                      <Link
+                        target="_blank"
+                        rel="noopener"
+                        href={relatedIdentifier}
+                      >
+                        {relatedIdentifier}
+                      </Link>
                     ) : (
                       relatedIdentifier
                     )}

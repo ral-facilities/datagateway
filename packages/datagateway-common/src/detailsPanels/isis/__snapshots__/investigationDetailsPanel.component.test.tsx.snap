@@ -144,6 +144,8 @@ exports[`Investigation details panel component > should check if multiple public
               class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways css-1xylxj1-MuiTypography-root-MuiLink-root"
               data-testid="investigation-details-panel-pid-link"
               href="https://doi.org/Data Publication Study Pid"
+              rel="noopener"
+              target="_blank"
             >
               Data Publication Study Pid
             </a>
@@ -164,6 +166,8 @@ exports[`Investigation details panel component > should check if multiple public
               class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways css-1xylxj1-MuiTypography-root-MuiLink-root"
               data-testid="investigation-details-panel-doi-link"
               href="https://doi.org/doi 1"
+              rel="noopener"
+              target="_blank"
             >
               doi 1
             </a>
@@ -389,6 +393,8 @@ exports[`Investigation details panel component > should check if multiple sample
               class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways css-1xylxj1-MuiTypography-root-MuiLink-root"
               data-testid="investigation-details-panel-pid-link"
               href="https://doi.org/Data Publication Study Pid"
+              rel="noopener"
+              target="_blank"
             >
               Data Publication Study Pid
             </a>
@@ -409,6 +415,8 @@ exports[`Investigation details panel component > should check if multiple sample
               class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways css-1xylxj1-MuiTypography-root-MuiLink-root"
               data-testid="investigation-details-panel-doi-link"
               href="https://doi.org/doi 1"
+              rel="noopener"
+              target="_blank"
             >
               doi 1
             </a>
@@ -634,6 +642,8 @@ exports[`Investigation details panel component > should gracefully handles dataC
               class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways css-1xylxj1-MuiTypography-root-MuiLink-root"
               data-testid="investigation-details-panel-doi-link"
               href="https://doi.org/doi 1"
+              rel="noopener"
+              target="_blank"
             >
               doi 1
             </a>
@@ -831,6 +841,8 @@ exports[`Investigation details panel component > should render correctly 1`] = `
               class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways css-1xylxj1-MuiTypography-root-MuiLink-root"
               data-testid="investigation-details-panel-pid-link"
               href="https://doi.org/Data Publication Study Pid"
+              rel="noopener"
+              target="_blank"
             >
               Data Publication Study Pid
             </a>
@@ -851,6 +863,8 @@ exports[`Investigation details panel component > should render correctly 1`] = `
               class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways css-1xylxj1-MuiTypography-root-MuiLink-root"
               data-testid="investigation-details-panel-doi-link"
               href="https://doi.org/doi 1"
+              rel="noopener"
+              target="_blank"
             >
               doi 1
             </a>
@@ -1066,6 +1080,8 @@ exports[`Investigation details panel component > should render user, sample and 
               class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways css-1xylxj1-MuiTypography-root-MuiLink-root"
               data-testid="investigation-details-panel-pid-link"
               href="https://doi.org/Data Publication Study Pid"
+              rel="noopener"
+              target="_blank"
             >
               Data Publication Study Pid
             </a>
@@ -1086,6 +1102,8 @@ exports[`Investigation details panel component > should render user, sample and 
               class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways css-1xylxj1-MuiTypography-root-MuiLink-root"
               data-testid="investigation-details-panel-doi-link"
               href="https://doi.org/doi 1"
+              rel="noopener"
+              target="_blank"
             >
               doi 1
             </a>

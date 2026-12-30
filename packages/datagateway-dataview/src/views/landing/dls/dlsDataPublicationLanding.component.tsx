@@ -65,6 +65,8 @@ const StyledDOI = (props: React.ComponentProps<typeof StyledDOILink>) => (
 export const ORCIDLink: React.FC<{ orcidId: string }> = ({ orcidId }) => (
   <a
     style={{ verticalAlign: 'text-top', marginLeft: '4px', marginRight: '4px' }}
+    target="_blank"
+    rel="noopener"
     href={
       orcidId.startsWith('https://') ? orcidId : `https://orcid.org/${orcidId}`
     }
@@ -657,7 +659,9 @@ const LandingPage = (props: LandingPageProps): React.ReactElement => {
                     {techniques.map((t, i) => (
                       <React.Fragment key={t['@id']}>
                         {i === 0 ? null : ', '}
-                        <MuiLink href={t['@id']}>{t.prefLabel}</MuiLink>
+                        <MuiLink target="_blank" rel="noopener" href={t['@id']}>
+                          {t.prefLabel}
+                        </MuiLink>
                       </React.Fragment>
                     ))}
                   </div>

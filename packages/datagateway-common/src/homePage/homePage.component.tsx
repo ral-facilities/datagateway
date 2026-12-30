@@ -109,7 +109,7 @@ const BrowseDecal = styled('div', {
   })
 );
 
-const LightBlueButton = styled(Button)(({ theme }) => ({
+const LightBlueButton = styled(Button<'a'>)(({ theme }) => ({
   color: '#FFFFFF',
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   backgroundColor: (theme as any).colours?.homePage?.blueButton,
@@ -317,8 +317,11 @@ const HomePage = (props: HomePageProps): React.ReactElement => {
                   </BluePaperDescription>
                   <Box marginTop="auto">
                     <LightBlueButton
+                      component="a"
                       color="primary"
                       variant="contained"
+                      target="_blank"
+                      rel="noopener"
                       href={t('home_page.facility.link')}
                       data-testid="facility-button"
                     >

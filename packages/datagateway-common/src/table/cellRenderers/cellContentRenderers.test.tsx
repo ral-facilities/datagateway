@@ -2,12 +2,22 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import {
   datasetLink,
+  externalSiteLink,
   formatBytes,
   investigationLink,
   tableLink,
 } from './cellContentRenderers';
 
 describe('Cell content renderers', () => {
+  it('opens external links in a new tab', () => {
+    const url = 'https://doi.org/10.1234/example';
+    render(externalSiteLink(url, 'Publication'));
+    const link = screen.getByRole('link', { name: 'Publication' });
+    expect(link).toHaveAttribute('href', url);
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener');
+  });
+
   describe('formatBytes', () => {
     it('converts to bytes correctly', () => {
       expect(formatBytes(10000)).toEqual('10 KB');

@@ -178,6 +178,8 @@ const ISISDataPublicationsCardView = (
           return (
             entity?.pid && (
               <MuiLink
+                target="_blank"
+                rel="noopener"
                 href={`${doiHandleUrl}/${entity.pid}`}
                 data-testid="landing-datapublication-card-pid-link"
               >

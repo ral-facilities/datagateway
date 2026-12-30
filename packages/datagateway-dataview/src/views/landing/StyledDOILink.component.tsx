@@ -24,7 +24,12 @@ const StyledDOI: React.FC<{
   doiHandleUrl: string;
   testId?: string;
 }> = ({ doi, doiHandleUrl, testId }) => (
-  <StyledDOILink href={`${doiHandleUrl}/${doi}`} data-testid={testId}>
+  <StyledDOILink
+    target="_blank"
+    rel="noopener"
+    href={`${doiHandleUrl}/${doi}`}
+    data-testid={testId}
+  >
     DOI <StyledDOISpan>{doi}</StyledDOISpan>
   </StyledDOILink>
 );

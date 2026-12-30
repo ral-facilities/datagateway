@@ -210,6 +210,8 @@ const InvestigationDetailsPanel = (
               </Typography>
               <Typography>
                 <MuiLink
+                  target="_blank"
+                  rel="noopener"
                   href={`${doiHandleUrl}/${studyDataPublication.pid}`}
                   data-testid="investigation-details-panel-pid-link"
                 >
@@ -225,6 +227,8 @@ const InvestigationDetailsPanel = (
             <Typography>
               {investigationData.doi && investigationData.doi !== 'null' ? (
                 <MuiLink
+                  target="_blank"
+                  rel="noopener"
                   href={`${doiHandleUrl}/${investigationData.doi}`}
                   data-testid="investigation-details-panel-doi-link"
                 >

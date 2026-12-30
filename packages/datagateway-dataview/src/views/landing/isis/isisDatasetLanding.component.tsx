@@ -90,6 +90,8 @@ const LandingPage = (props: LandingPageProps): React.ReactElement => {
         return (
           entity?.doi && (
             <MuiLink
+              target="_blank"
+              rel="noopener"
               href={`${doiHandleUrl}/${entity.doi}`}
               data-testid="isis-dataset-landing-doi-link"
             >

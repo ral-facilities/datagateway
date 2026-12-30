@@ -110,6 +110,8 @@ const InvestigationCardView = (): React.ReactElement => {
           return (
             entity?.doi && (
               <MuiLink
+                target="_blank"
+                rel="noopener"
                 href={`${doiHandleUrl}/${entity.doi}`}
                 data-testid="investigation-card-doi-link"
               >

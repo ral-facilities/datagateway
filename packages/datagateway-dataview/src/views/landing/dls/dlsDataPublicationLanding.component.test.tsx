@@ -385,9 +385,9 @@ describe('DLS Data Publication Landing page', () => {
     expect(
       await screen.findByText('datapublications.concept datapublications.pid')
     ).toBeInTheDocument();
-    expect(
-      await screen.findByRole('link', { name: 'DOI doi 1' })
-    ).toHaveAttribute('href', 'https://doi.org/doi 1');
+    const doiLink = await screen.findByRole('link', { name: 'DOI doi 1' });
+    expect(doiLink).toHaveAttribute('target', '_blank');
+    expect(doiLink).toHaveAttribute('href', 'https://doi.org/doi 1');
 
     expect(
       screen.getByText('datapublications.latest_version datapublications.pid')
@@ -413,11 +413,11 @@ describe('DLS Data Publication Landing page', () => {
     ).toHaveTextContent(
       'datapublications.principal_investigator: John Smith(ABC Uni, XYZ Org)'
     );
-    expect(
-      within(screen.getByTestId('landing-dataPublication-user-0')).getByTestId(
-        'landing-dataPublication-orcidId-link'
-      )
-    ).toHaveAttribute('href', 'https://orcid.org/123456');
+    const orcidLink = within(
+      screen.getByTestId('landing-dataPublication-user-0')
+    ).getByTestId('landing-dataPublication-orcidId-link');
+    expect(orcidLink).toHaveAttribute('target', '_blank');
+    expect(orcidLink).toHaveAttribute('href', 'https://orcid.org/123456');
     expect(
       await screen.findByTestId('landing-dataPublication-user-1')
     ).toHaveTextContent(`${ContributorType.Creator}: Jesse Smith`);
