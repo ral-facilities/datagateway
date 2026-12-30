@@ -107,7 +107,17 @@ const AdminDownloadStatusTable: React.FC = () => {
                 queryOffset += ` AND UPPER(download.${column}) NOT LIKE CONCAT('%', '${filterValue}', '%')`;
                 break;
               case 'exact':
-                queryOffset += ` AND download.${column} = '${filterValue}'`;
+                if (column === 'status') {
+                  // TopCat expects an enum literal. Partial input matches no status.
+                  const status = Object.keys(downloadStatuses).find(
+                    (key) => key === String(filterValue).toUpperCase()
+                  );
+                  queryOffset += status
+                    ? ` AND download.status = org.icatproject.topcat.domain.DownloadStatus.${status}`
+                    : ' AND 1 = 0';
+                } else {
+                  queryOffset += ` AND download.${column} = '${filterValue}'`;
+                }
                 break;
               default: {
                 const exhaustiveCheck: never = filter.type;
@@ -128,7 +138,7 @@ const AdminDownloadStatusTable: React.FC = () => {
     queryOffset += ' download.id ASC';
 
     return queryOffset;
-  }, [filters, settings.facilityName, sort]);
+  }, [downloadStatuses, filters, settings.facilityName, sort]);
 
   const {
     data,

@@ -346,6 +346,32 @@ describe('Admin Download Status Table', () => {
         `WHERE download.facilityName = '${mockedSettings.facilityName}' AND UPPER(download.status) NOT LIKE CONCAT('%', 'COMPLETE''', '%') ORDER BY download.id ASC LIMIT 0, 50`
       );
 
+      await user.click(
+        within(
+          screen.getByRole('columnheader', { name: /downloadStatus.status/ })
+        ).getByLabelText('include, exclude or exact')
+      );
+      await user.click(
+        within(await screen.findByRole('listbox')).getByText('Exact')
+      );
+
+      // The current input is not a valid status.
+      await waitFor(() =>
+        expect(fetchAdminDownloads).toHaveBeenLastCalledWith(
+          expect.anything(),
+          expect.stringContaining(' AND 1 = 0 ')
+        )
+      );
+
+      await user.clear(availabilityFilterInput);
+      await user.type(availabilityFilterInput, 'downloadStatus.restoring');
+      await waitFor(() =>
+        expect(fetchAdminDownloads).toHaveBeenLastCalledWith(
+          expect.anything(),
+          `WHERE download.facilityName = '${mockedSettings.facilityName}' AND download.status = org.icatproject.topcat.domain.DownloadStatus.RESTORING ORDER BY download.id ASC LIMIT 0, 50`
+        )
+      );
+
       await user.clear(availabilityFilterInput);
 
       await act(async () => {
